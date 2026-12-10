@@ -209,7 +209,7 @@
                 Registrar Nueva Actividad / Prospecto
               </h2>
               <p id="formModeSubtitle" class="text-xs font-semibold text-black">
-                El folio se genera automáticamente. Completa los campos y presiona Guardar Actividad.
+                Pega la ficha en un solo paso o llena los campos y presiona Guardar Actividad.
               </p>
             </div>
           </div>
@@ -230,6 +230,32 @@
 
         <form id="activityForm" onsubmit="handleSaveActivity(event)" class="space-y-3.5">
           <input type="hidden" id="editingRecordId" value="" />
+
+          <!-- CAMPO DE PEGADO RÁPIDO EN UN SOLO PASO -->
+          <div class="dp-card bg-blue-50/70 border-2 border-brand-600">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
+              <label for="fPegadoRapido" class="dp-label !mb-0 text-brand-950">
+                ⚡ Pegado Rápido (Prospecto a Visitar o Venta / Entrega Programada)
+              </label>
+              <button
+                type="button"
+                onclick="parseQuickPasteText(true)"
+                class="px-3 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition cursor-pointer self-start sm:self-auto"
+              >
+                ↻ Autocompletar Campos
+              </button>
+            </div>
+            <textarea
+              id="fPegadoRapido"
+              rows="4"
+              oninput="parseQuickPasteText(false)"
+              placeholder="Pega aquí el texto completo tal como llega (prospecto o venta/entrega). Ej:&#10;Maria Susana Arellano Contreras&#10;El domicilio es: Anillo vial 3 oriente, condominio la TRINIDAD #INT. 70 EXT. 12. LOS HEROES.&#10;Mi número de teléfono es: 4427148921&#10;Es casa propia, 8 años en el domicilio, mesera 6 meses..."
+              class="dp-textarea bg-white"
+            ></textarea>
+            <p class="text-[11px] font-semibold text-slate-700 mt-1">
+              Separa automáticamente nombre, teléfono y domicilio, y conserva todo el texto en la descripción. Puedes ajustar cualquier campo abajo antes de guardar.
+            </p>
+          </div>
 
           <!-- Fila 1: Folio Automático + Nombre Completo -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -361,6 +387,56 @@
               placeholder="Ej. Entrega de bocina JBL 130 / Crédito $7,000 a 36 semanas con aval..."
               class="dp-textarea"
             ></textarea>
+          </div>
+
+          <!-- Fila 8B: Botón de Cámara / Imagen de Referencia (Promociones y Banners de Descuento) -->
+          <div class="dp-card bg-amber-50/60 border-amber-400">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <label class="dp-label !mb-0.5">📷 Foto / Banner de Referencia (Promociones y Precio de Descuento)</label>
+                <p class="text-[11px] font-semibold text-slate-700">
+                  Opcional. Toma foto con la cámara del celular o sube el banner con precio de descuento como referencia.
+                </p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input
+                  id="fCameraInput"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onchange="handleCameraImageSelected(event)"
+                  class="hidden"
+                />
+                <button
+                  type="button"
+                  onclick="document.getElementById('fCameraInput').click()"
+                  class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-extrabold border border-amber-700 transition cursor-pointer"
+                >
+                  📷 Cámara / Subir Banner
+                </button>
+                <button
+                  type="button"
+                  id="btnClearReferenceImage"
+                  onclick="clearReferenceImage()"
+                  class="hidden px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-extrabold border border-rose-500 transition cursor-pointer"
+                >
+                  Quitar Imagen
+                </button>
+              </div>
+            </div>
+
+            <div id="referenceImagePreviewBox" class="hidden mt-3 flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-300">
+              <img
+                id="referenceImagePreviewImg"
+                src=""
+                alt="Vista previa de referencia / banner"
+                class="w-24 h-24 object-cover rounded-lg border border-slate-400 shrink-0"
+              />
+              <div class="text-xs font-semibold text-black space-y-1">
+                <p class="font-extrabold">Imagen de referencia lista para guardar</p>
+                <p id="referenceImageInfo" class="text-[11px] text-slate-700"></p>
+              </div>
+            </div>
           </div>
 
           <!-- Fila 9: Comentario / Motivo de cambio o baja -->
@@ -668,7 +744,6 @@
       collection,
       doc,
       setDoc,
-      updateDoc,
       deleteDoc,
       getDocs,
       onSnapshot
@@ -708,6 +783,7 @@
 
     let activeUser = 'Rubén';
     let records = [];
+    let currentReferenceImage = '';
     let db = null;
     let auth = null;
     let currentAuthUser = null;
@@ -737,505 +813,221 @@
     function buildInitialRecords() {
       const baseTime = '09/12/2026 21:00:00';
       const raw = [
-        // --- JUEVES 10 DE DICIEMBRE DE 2026 (16 REGISTROS) ---
         {
-          id: 'rec-pros-074',
-          folio: 'PROS-074',
-          nombre: 'Jair Ulises Campos Cruz',
-          telefono: '5664268228 / 5655167501',
-          direccion: 'Calle Central, Condominio Garza #391, Casa 24',
-          categoria: 'Préstamo',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-074', folio: 'PROS-074', nombre: 'Jair Ulises Campos Cruz',
+          telefono: '5664268228 / 5655167501', direccion: 'Calle Central, Condominio Garza #391, Casa 24',
+          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Crédito $7,000.00 a 36 semanas con aval. Rentando casa familiar (10 años); Desarrolladora Altelus. Aval: Alma Miriam Gallegos Gallegos (4421095808), Av. Puertas del Sol, Fracc. Urbi Villas del Real Int. Sagrega #45.'
         },
         {
-          id: 'rec-pros-073',
-          folio: 'PROS-073',
-          nombre: 'Omar Antonio Hernández Valencia',
-          telefono: '4424319669',
-          direccion: 'Prolongación Bernardo Quintana 4018 int 4C, La Loma',
-          categoria: 'Artículo',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-073', folio: 'PROS-073', nombre: 'Omar Antonio Hernández Valencia',
+          telefono: '4424319669', direccion: 'Prolongación Bernardo Quintana 4018 int 4C, La Loma',
+          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Pantalla TCL de 65" a crédito con aval. Rentando (3 años en domicilio); Auxiliar Administrativo en CEDIS Walmart (3 meses).'
         },
         {
-          id: 'rec-pros-072',
-          folio: 'PROS-072',
-          nombre: 'Diego Soto Antonio',
-          telefono: '5642112911',
-          direccion: 'Pirineos 115, Colonia Loma Bonita, Santiago de Querétaro',
-          categoria: 'Préstamo',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-072', folio: 'PROS-072', nombre: 'Diego Soto Antonio',
+          telefono: '5642112911', direccion: 'Pirineos 115, Colonia Loma Bonita, Santiago de Querétaro',
+          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Crédito $5,000.00 a 36 semanas. Casa propia (presentará estado de cuenta Infonavit, 2 años); chofer en empresa Cerco (3 años).'
         },
         {
-          id: 'rec-pros-071',
-          folio: 'PROS-071',
-          nombre: 'José Carlos Moreno Álvarez',
-          telefono: '4461979141',
-          direccion: 'Bosques de Ahuehuete 107',
-          categoria: 'Artículo',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-071', folio: 'PROS-071', nombre: 'José Carlos Moreno Álvarez',
+          telefono: '4461979141', direccion: 'Bosques de Ahuehuete 107',
+          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Consola PlayStation 5 Slim Digital Bundle Fortnite a crédito semanal con aval. Casa de su mamá (ella será su aval, 2 años); conductor Uber (10 años).'
         },
         {
-          id: 'rec-pros-070',
-          folio: 'PROS-070',
-          nombre: 'Alma Yolanda Don Payan',
-          telefono: '4422504423 / 4426703834',
-          direccion: 'Calle Puerta del Encino 121, Colonia Puertas de San Miguel',
-          categoria: 'Artículo',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-070', folio: 'PROS-070', nombre: 'Alma Yolanda Don Payan',
+          telefono: '4422504423 / 4426703834', direccion: 'Calle Puerta del Encino 121, Colonia Puertas de San Miguel',
+          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Refrigerador a crédito con aval. Casa de yerno-aval (6 años); vendedor ambulante (5 años). Mamá de Priscila Don Payan.'
         },
         {
-          id: 'rec-pros-069',
-          folio: 'PROS-069',
-          nombre: 'Erika Quintana Manuel',
-          telefono: '4461186090',
-          direccion: 'Calle Santa Genoveva 21, Villas La Piedad',
-          categoria: 'Préstamo',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-069', folio: 'PROS-069', nombre: 'Erika Quintana Manuel',
+          telefono: '4461186090', direccion: 'Calle Santa Genoveva 21, Villas La Piedad',
+          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Crédito $7,000.00 a 36 semanas. Casa propia (3 años); analista de torre de control (2 años).'
         },
         {
-          id: 'rec-pros-068',
-          folio: 'PROS-068',
-          nombre: 'Maria Susana Arellano Contreras',
-          telefono: '4427148921',
-          direccion: 'Anillo Vial 3 Oriente, Condominio La Trinidad #Int. 70 Ext. 12, Los Héroes',
-          categoria: 'Prospecto',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR VISITAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-068', folio: 'PROS-068', nombre: 'Maria Susana Arellano Contreras',
+          telefono: '4427148921', direccion: 'Anillo Vial 3 Oriente, Condominio La Trinidad #Int. 70 Ext. 12, Los Héroes',
+          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR VISITAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Visita domiciliaria y verificación — Crédito $7,000.00 a 36 semanas. Casa propia (8 años); trabajo en casa (+2 años) y mesera (6 meses).'
         },
         {
-          id: 'rec-pros-066',
-          folio: 'PROS-066',
-          nombre: 'Revisión de listado de clientes para regalo de fin de año',
-          telefono: 'Interno',
-          direccion: 'Oficina Central / Cartera',
-          categoria: 'Prospecto',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Rubén',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-066', folio: 'PROS-066', nombre: 'Revisión de listado de clientes para regalo de fin de año',
+          telefono: 'Interno', direccion: 'Oficina Central / Cartera',
+          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Rubén', efectivo: 0, costo: 0,
           descripcion: 'Revisión de listado de clientes puntuales para obsequios de fin de año.'
         },
         {
-          id: 'rec-pros-063',
-          folio: 'PROS-063',
-          nombre: 'Magda Rivera Gómez (Cta. 172D)',
-          telefono: 'En expediente',
-          direccion: 'Cartera Distinta.com (Cuenta 172D)',
-          categoria: 'Cotización',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Valeria',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-063', folio: 'PROS-063', nombre: 'Magda Rivera Gómez (Cta. 172D)',
+          telefono: 'En expediente', direccion: 'Cartera Distinta.com (Cuenta 172D)',
+          categoria: 'Cotización', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Valeria', efectivo: 0, costo: 0,
           descripcion: 'Calcular y sacar descuento por pronto pago en cuenta 172D.'
         },
         {
-          id: 'rec-pros-062',
-          folio: 'PROS-062',
-          nombre: 'Neftalí — Entrega de cuentas para demanda',
-          telefono: 'En expediente',
-          direccion: 'Oficina / Despacho Externo',
-          categoria: 'Prospecto',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Andrea',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-062', folio: 'PROS-062', nombre: 'Neftalí — Entrega de cuentas para demanda',
+          telefono: 'En expediente', direccion: 'Oficina / Despacho Externo',
+          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Andrea', efectivo: 0, costo: 0,
           descripcion: 'Entrega de cuentas para demanda (falta firma de contratos y llenado de fechas en pagarés).'
         },
         {
-          id: 'rec-pros-035',
-          folio: 'PROS-035',
-          nombre: 'Diana Sarahi Gonzales',
-          telefono: 'En expediente',
-          direccion: 'Por confirmar domicilio en ruta',
-          categoria: 'Prospecto',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR VISITAR',
-          responsable: 'Rubén',
-          genera: 'Saúl',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-035', folio: 'PROS-035', nombre: 'Diana Sarahi Gonzales',
+          telefono: 'En expediente', direccion: 'Por confirmar domicilio en ruta',
+          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR VISITAR',
+          responsable: 'Rubén', genera: 'Saúl', efectivo: 0, costo: 0,
           descripcion: 'Visita para cambio de plan de pagos.'
         },
         {
-          id: 'rec-pros-046',
-          folio: 'PROS-046',
-          nombre: 'Erika Villagrán Sixtos y Griselda Villagrán',
-          telefono: 'En expediente',
-          direccion: 'Por confirmar domicilio en ruta',
-          categoria: 'Prospecto',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR VISITAR',
-          responsable: 'Rubén',
-          genera: 'Saúl',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-046', folio: 'PROS-046', nombre: 'Erika Villagrán Sixtos y Griselda Villagrán',
+          telefono: 'En expediente', direccion: 'Por confirmar domicilio en ruta',
+          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR VISITAR',
+          responsable: 'Rubén', genera: 'Saúl', efectivo: 0, costo: 0,
           descripcion: 'Visita para junta de saldos en una sola cuenta.'
         },
         {
-          id: 'rec-pros-041',
-          folio: 'PROS-041',
-          nombre: 'Leslie Cuellar',
-          telefono: 'En expediente',
-          direccion: 'Prados del Rincón II',
-          categoria: 'Artículo',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-041', folio: 'PROS-041', nombre: 'Leslie Cuellar',
+          telefono: 'En expediente', direccion: 'Prados del Rincón II',
+          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Volver a contactar — Lavadora doble Atvio 18 kg (pendiente de aval).'
         },
         {
-          id: 'rec-pros-067',
-          folio: 'PROS-067',
-          nombre: 'Pedido Mercado Libre: volante de videojuegos y funda de celular',
-          telefono: 'N/A',
-          direccion: 'Mercado Libre / Oficina',
-          categoria: 'Compra',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'David',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-067', folio: 'PROS-067', nombre: 'Pedido Mercado Libre: volante de videojuegos y funda de celular',
+          telefono: 'N/A', direccion: 'Mercado Libre / Oficina',
+          categoria: 'Compra', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'David', efectivo: 0, costo: 0,
           descripcion: 'Pedir en Mercado Libre volante de videojuegos y funda de celular.'
         },
         {
-          id: 'rec-pros-056',
-          folio: 'PROS-056',
-          nombre: 'Pago de etiquetas promocionales',
-          telefono: 'Interno',
-          direccion: 'Oficina / Proveedor Diseño',
-          categoria: 'Compra',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Valeria',
-          genera: 'Valeria',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-056', folio: 'PROS-056', nombre: 'Pago de etiquetas promocionales',
+          telefono: 'Interno', direccion: 'Oficina / Proveedor Diseño',
+          categoria: 'Compra', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Valeria', genera: 'Valeria', efectivo: 0, costo: 0,
           descripcion: 'Pago de etiquetas promocionales para regalos de fin de año.'
         },
         {
-          id: 'rec-pros-060',
-          folio: 'PROS-060',
-          nombre: 'Tirar basura de oficina',
-          telefono: 'Interno',
-          direccion: 'Oficina La Clavija / Distinta.com',
-          categoria: 'Artículo',
-          zona: 'Local',
-          fecha: '2026-12-10',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Fernando',
-          genera: 'Rubén',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-060', folio: 'PROS-060', nombre: 'Tirar basura de oficina',
+          telefono: 'Interno', direccion: 'Oficina La Clavija / Distinta.com',
+          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
+          responsable: 'Fernando', genera: 'Rubén', efectivo: 0, costo: 0,
           descripcion: 'Retiro y disposición de basura de oficina.'
         },
-
-        // --- VIERNES 11 DE DICIEMBRE DE 2026 (3 REGISTROS) ---
         {
-          id: 'rec-pros-048',
-          folio: 'PROS-048',
-          nombre: 'Mariana Hernández Chávez',
-          telefono: 'En expediente',
-          direccion: 'Por confirmar domicilio',
-          categoria: 'Prospecto',
-          zona: 'Local',
-          fecha: '2026-12-11',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-048', folio: 'PROS-048', nombre: 'Mariana Hernández Chávez',
+          telefono: 'En expediente', direccion: 'Por confirmar domicilio',
+          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-11', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Contacto de seguimiento para validación de solicitud.'
         },
         {
-          id: 'rec-pros-061',
-          folio: 'PROS-061',
-          nombre: 'Paola Andrea Álvarez Moreno',
-          telefono: 'En expediente',
-          direccion: 'Por confirmar domicilio',
-          categoria: 'Prospecto',
-          zona: 'Local',
-          fecha: '2026-12-11',
-          estatus: 'POR CONTACTAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-061', folio: 'PROS-061', nombre: 'Paola Andrea Álvarez Moreno',
+          telefono: 'En expediente', direccion: 'Por confirmar domicilio',
+          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-11', estatus: 'POR CONTACTAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Contactar prospecto para seguimiento de trámite.'
         },
         {
-          id: 'rec-pros-049',
-          folio: 'PROS-049',
-          nombre: 'Revisión técnica / Servicio en campo (Viernes)',
-          telefono: 'En expediente',
-          direccion: 'Ruta Viernes Querétaro',
-          categoria: 'Artículo',
-          zona: 'Local',
-          fecha: '2026-12-11',
-          estatus: 'POR VISITAR',
-          responsable: 'Fernando',
-          genera: 'Rubén',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-049', folio: 'PROS-049', nombre: 'Revisión técnica / Servicio en campo (Viernes)',
+          telefono: 'En expediente', direccion: 'Ruta Viernes Querétaro',
+          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-11', estatus: 'POR VISITAR',
+          responsable: 'Fernando', genera: 'Rubén', efectivo: 0, costo: 0,
           descripcion: 'Revisión técnica y atención en campo.'
         },
-
-        // --- SÁBADO 12 DE DICIEMBRE DE 2026 (12 REGISTROS) ---
         {
-          id: 'rec-pros-057',
-          folio: 'PROS-057',
-          nombre: 'Ruta Cobranza Agrupada: Rosa (Lira), Magdalena (La Palma) y Dolores (El Colorado)',
-          telefono: 'En expediente',
-          direccion: 'Lira, La Palma (Pedro Escobedo) y El Colorado (El Marqués)',
-          categoria: 'Prospecto',
-          zona: 'Foránea',
-          fecha: '2026-12-12',
-          estatus: 'POR VISITAR',
-          responsable: 'Rubén',
-          genera: 'Saúl',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-057', folio: 'PROS-057', nombre: 'Ruta Cobranza Agrupada: Rosa (Lira), Magdalena (La Palma) y Dolores (El Colorado)',
+          telefono: 'En expediente', direccion: 'Lira, La Palma (Pedro Escobedo) y El Colorado (El Marqués)',
+          categoria: 'Prospecto', zona: 'Foránea', fecha: '2026-12-12', estatus: 'POR VISITAR',
+          responsable: 'Rubén', genera: 'Saúl', efectivo: 0, costo: 0,
           descripcion: 'Visitas de cobranza en ruta agrupada (consolida folios 057, 058 y 059).'
         },
         {
-          id: 'rec-pros-055',
-          folio: 'PROS-055',
-          nombre: 'Carolina González Aguilar',
-          telefono: '4423422219',
-          direccion: 'Alfonso Reyes 403, El Tintero',
-          categoria: 'Préstamo',
-          zona: 'Local',
-          fecha: '2026-12-12',
-          estatus: 'POR VISITAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-055', folio: 'PROS-055', nombre: 'Carolina González Aguilar',
+          telefono: '4423422219', direccion: 'Alfonso Reyes 403, El Tintero',
+          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'POR VISITAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Visita domiciliaria — Crédito $7,000.00 a 36 semanas con aval. Casa papás (15 años), veterinaria (+12 años) y Uber.'
         },
         {
-          id: 'rec-pros-045',
-          folio: 'PROS-045',
-          nombre: 'Ana Rosa Nieves Calzada',
-          telefono: 'En expediente',
-          direccion: 'Primera Privada Pinos 82, La Venta, Pedro Escobedo',
-          categoria: 'Préstamo',
-          zona: 'Foránea',
-          fecha: '2026-12-12',
-          estatus: 'POR VISITAR',
-          responsable: 'Rubén',
-          genera: 'Araceli',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-045', folio: 'PROS-045', nombre: 'Ana Rosa Nieves Calzada',
+          telefono: 'En expediente', direccion: 'Primera Privada Pinos 82, La Venta, Pedro Escobedo',
+          categoria: 'Préstamo', zona: 'Foránea', fecha: '2026-12-12', estatus: 'POR VISITAR',
+          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
           descripcion: 'Recolección de documentos — Crédito $7,000.00 a 36 semanas con aval. 45 años en casa familiar de abuelos; taquería (1 año) y catálogo.'
         },
         {
-          id: 'rec-pros-076',
-          folio: 'PROS-076',
-          nombre: 'Sergio Martínez de Jesús',
-          telefono: 'En expediente',
-          direccion: 'La D, Pedro Escobedo',
-          categoria: 'Préstamo',
-          zona: 'Foránea',
-          fecha: '2026-12-12',
-          estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Rubén',
-          genera: 'Rubén',
-          efectivo: 5000,
-          costo: 0,
+          id: 'rec-pros-076', folio: 'PROS-076', nombre: 'Sergio Martínez de Jesús',
+          telefono: 'En expediente', direccion: 'La D, Pedro Escobedo',
+          categoria: 'Préstamo', zona: 'Foránea', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
+          responsable: 'Rubén', genera: 'Rubén', efectivo: 5000, costo: 0,
           descripcion: 'Entrega de préstamo en efectivo de $5,000.00 (asignado por excepción a Rubén).'
         },
         {
-          id: 'rec-pros-065',
-          folio: 'PROS-065',
-          nombre: 'Visita a Apaseo el Alto (Cama cuna y cajonera)',
-          telefono: 'Proveedor',
-          direccion: 'Apaseo el Alto, Gto.',
-          categoria: 'Compra',
-          zona: 'Foránea',
-          fecha: '2026-12-12',
-          estatus: 'POR VISITAR',
-          responsable: 'Fernando',
-          genera: 'Andrea',
-          efectivo: 0,
-          costo: 7500,
+          id: 'rec-pros-065', folio: 'PROS-065', nombre: 'Visita a Apaseo el Alto (Cama cuna y cajonera)',
+          telefono: 'Proveedor', direccion: 'Apaseo el Alto, Gto.',
+          categoria: 'Compra', zona: 'Foránea', fecha: '2026-12-12', estatus: 'POR VISITAR',
+          responsable: 'Fernando', genera: 'Andrea', efectivo: 0, costo: 7500,
           descripcion: 'Visita a Apaseo el Alto por cama cuna ($5,900.00) y cajonera de 6 cajones ($1,600.00). Subtotal: $7,500.00.'
         },
         {
-          id: 'rec-pros-019',
-          folio: 'PROS-019',
-          nombre: 'Patricia Cruz Sanchez',
-          telefono: 'En expediente',
-          direccion: 'Cascada de Tamazopo #134, Misión San Juan, La Negreta',
-          categoria: 'Préstamo',
-          zona: 'Local',
-          fecha: '2026-12-12',
-          estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando',
-          genera: 'Rubén',
-          efectivo: 5000,
-          costo: 0,
+          id: 'rec-pros-019', folio: 'PROS-019', nombre: 'Patricia Cruz Sanchez',
+          telefono: 'En expediente', direccion: 'Cascada de Tamazopo #134, Misión San Juan, La Negreta',
+          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
+          responsable: 'Fernando', genera: 'Rubén', efectivo: 5000, costo: 0,
           descripcion: 'Entrega de préstamo en efectivo por $5,000.00 (24 semanas).'
         },
         {
-          id: 'rec-pros-075',
-          folio: 'PROS-075',
-          nombre: 'Lucero Bárcenas',
-          telefono: 'En expediente',
-          direccion: 'San Pedrito Peñuelas, Querétaro',
-          categoria: 'Préstamo',
-          zona: 'Local',
-          fecha: '2026-12-12',
-          estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando',
-          genera: 'Rubén',
-          efectivo: 5000,
-          costo: 0,
+          id: 'rec-pros-075', folio: 'PROS-075', nombre: 'Lucero Bárcenas',
+          telefono: 'En expediente', direccion: 'San Pedrito Peñuelas, Querétaro',
+          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
+          responsable: 'Fernando', genera: 'Rubén', efectivo: 5000, costo: 0,
           descripcion: 'Entrega de préstamo en efectivo por $5,000.00.'
         },
         {
-          id: 'rec-pros-078',
-          folio: 'PROS-078',
-          nombre: 'Sandra Elizabeth García',
-          telefono: 'En expediente',
-          direccion: 'Por confirmar domicilio',
-          categoria: 'Préstamo',
-          zona: 'Local',
-          fecha: '2026-12-12',
-          estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando',
-          genera: 'Rubén',
-          efectivo: 5000,
-          costo: 0,
+          id: 'rec-pros-078', folio: 'PROS-078', nombre: 'Sandra Elizabeth García',
+          telefono: 'En expediente', direccion: 'Por confirmar domicilio',
+          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
+          responsable: 'Fernando', genera: 'Rubén', efectivo: 5000, costo: 0,
           descripcion: 'Entrega de préstamo en efectivo por $5,000.00.'
         },
         {
-          id: 'rec-rec-001',
-          folio: 'REC-001',
-          nombre: 'Carmen Ramírez Rosales (Bono Recomendación)',
-          telefono: 'En expediente',
-          direccion: 'Querétaro (Por confirmar)',
-          categoria: 'Préstamo',
-          zona: 'Local',
-          fecha: '2026-12-12',
-          estatus: 'RECOMENDACIÓN',
-          responsable: 'Fernando',
-          genera: 'Araceli',
-          efectivo: 350,
-          costo: 0,
+          id: 'rec-rec-001', folio: 'REC-001', nombre: 'Carmen Ramírez Rosales (Bono Recomendación)',
+          telefono: 'En expediente', direccion: 'Querétaro (Por confirmar)',
+          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'RECOMENDACIÓN',
+          responsable: 'Fernando', genera: 'Araceli', efectivo: 350, costo: 0,
           descripcion: 'Compensación por recomendación ($350.00) ligada a PROS-007.'
         },
         {
-          id: 'rec-rec-003',
-          folio: 'REC-003',
-          nombre: 'Adriana Magdalena Hernández Mendoza (Bono Recomendación)',
-          telefono: 'En expediente',
-          direccion: 'Querétaro (Por confirmar)',
-          categoria: 'Préstamo',
-          zona: 'Local',
-          fecha: '2026-12-12',
-          estatus: 'RECOMENDACIÓN',
-          responsable: 'Fernando',
-          genera: 'Araceli',
-          efectivo: 350,
-          costo: 0,
+          id: 'rec-rec-003', folio: 'REC-003', nombre: 'Adriana Magdalena Hernández Mendoza (Bono Recomendación)',
+          telefono: 'En expediente', direccion: 'Querétaro (Por confirmar)',
+          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'RECOMENDACIÓN',
+          responsable: 'Fernando', genera: 'Araceli', efectivo: 350, costo: 0,
           descripcion: 'Compensación por recomendación ($350.00) ligada a PROS-011.'
         },
         {
-          id: 'rec-pros-077',
-          folio: 'PROS-077',
-          nombre: 'Sergio Alonso Cabrera',
-          telefono: 'En expediente',
-          direccion: 'Colonia El Mirador, Querétaro',
-          categoria: 'Artículo',
-          zona: 'Local',
-          fecha: '2026-12-12',
-          estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando',
-          genera: 'David',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-077', folio: 'PROS-077', nombre: 'Sergio Alonso Cabrera',
+          telefono: 'En expediente', direccion: 'Colonia El Mirador, Querétaro',
+          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
+          responsable: 'Fernando', genera: 'David', efectivo: 0, costo: 0,
           descripcion: 'Entrega de volante para consola de videojuego (Volante Gamer Alámbrico con Pedales y Palanca; Contado $2,449.00; 52 sem).'
         },
         {
-          id: 'rec-pros-079',
-          folio: 'PROS-079',
-          nombre: 'Luz María Guevara',
-          telefono: 'En expediente',
-          direccion: 'Fraccionamiento Los Héroes, Querétaro',
-          categoria: 'Artículo',
-          zona: 'Local',
-          fecha: '2026-12-12',
-          estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando',
-          genera: 'Rubén',
-          efectivo: 0,
-          costo: 0,
+          id: 'rec-pros-079', folio: 'PROS-079', nombre: 'Luz María Guevara',
+          telefono: 'En expediente', direccion: 'Fraccionamiento Los Héroes, Querétaro',
+          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
+          responsable: 'Fernando', genera: 'Rubén', efectivo: 0, costo: 0,
           descripcion: 'Entrega de Bocina JBL 130 (actualizado).'
         }
       ];
@@ -1245,6 +1037,7 @@
         orderIndex: idx + 1,
         efectivo: Number(item.efectivo) || 0,
         costo: Number(item.costo) || 0,
+        referenceImage: '',
         updatedAt: baseTime,
         history: [
           {
@@ -1258,7 +1051,140 @@
     }
 
     // =========================================================================
-    // 3. INICIALIZACIÓN DE FIREBASE Y SINCRONIZACIÓN EN TIEMPO REAL
+    // 3. PEGADO RÁPIDO EN UN SOLO PASO + CÁMARA / BANNER DE REFERENCIA
+    // =========================================================================
+    function parseQuickPasteText(showFeedback = false) {
+      const rawText = (document.getElementById('fPegadoRapido')?.value || '').trim();
+      if (!rawText) {
+        if (showFeedback) showToast('Pega primero el texto del prospecto o venta/entrega.', 'warn');
+        return;
+      }
+
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      // Teléfono de 10 dígitos (limpiando espacios o guiones)
+      const phoneMatches = rawText.match(/(?:\+?\d[\s-]?){10}/g);
+      const cleanPhones = phoneMatches
+        ? phoneMatches.map(p => p.replace(/\D/g, '')).filter(p => p.length >= 10)
+        : [];
+      if (cleanPhones.length > 0) {
+        document.getElementById('fTelefono').value = cleanPhones.join(' / ');
+      }
+
+      // Dirección tras "domicilio es:" / "domicilio:" / "dirección:"
+      const addrMatch = rawText.match(/(?:el\s+domicilio\s+es|domicilio|direcci[oó]n|ubicaci[oó]n)\s*:?\s*([^\n]+)/i);
+      if (addrMatch && addrMatch[1]) {
+        const cleanAddr = addrMatch[1].replace(/\.+$/, '').trim();
+        if (cleanAddr) {
+          document.getElementById('fDireccion').value = cleanAddr;
+        }
+      }
+
+      // Nombre en la primera línea o antes de "El domicilio es"
+      let candidateName = lines[0] || '';
+      const beforeAddr = rawText.split(/(?:el\s+domicilio\s+es|domicilio|direcci[oó]n)\s*:?/i)[0];
+      if (beforeAddr) {
+        const firstPart = beforeAddr.split(/\r?\n/)[0].trim();
+        if (firstPart && firstPart.length <= 90) {
+          candidateName = firstPart;
+        }
+      }
+      candidateName = candidateName.replace(/^(nombre|cliente|prospecto)\s*:?\s*/i, '').trim();
+      if (candidateName) {
+        document.getElementById('fNombre').value = candidateName;
+      }
+
+      // Descripción completa conservando todo el bloque pegado
+      document.getElementById('fDescripcion').value = rawText.replace(/\n+/g, ' · ');
+
+      // Sugerencia inteligente entre entrega y prospecto si está en alta nueva
+      const editId = document.getElementById('editingRecordId')?.value;
+      if (!editId) {
+        const lower = rawText.toLowerCase();
+        if (/(entrega|pagar[eé]|semanas|abono|bocina|pantalla|refrigerador|lavadora|pr[eé]stamo aprobado|descuento)/i.test(lower)) {
+          document.getElementById('fCategoria').value = /pr[eé]stamo/i.test(lower) ? 'Préstamo' : 'Artículo';
+          document.getElementById('fEstatus').value = 'PROGRAMAR ENTREGA';
+          document.getElementById('fResponsable').value = 'Fernando';
+        } else {
+          document.getElementById('fCategoria').value = 'Prospecto';
+          document.getElementById('fEstatus').value = 'POR VISITAR';
+          document.getElementById('fResponsable').value = 'Rubén';
+        }
+      }
+
+      if (showFeedback) {
+        showToast('Campos autocompletados desde el pegado rápido.', 'info');
+      }
+    }
+
+    function setReferenceImagePreview(dataUrl, infoText = '') {
+      currentReferenceImage = dataUrl || '';
+      const box = document.getElementById('referenceImagePreviewBox');
+      const img = document.getElementById('referenceImagePreviewImg');
+      const info = document.getElementById('referenceImageInfo');
+      const clearBtn = document.getElementById('btnClearReferenceImage');
+
+      if (currentReferenceImage) {
+        if (img) img.src = currentReferenceImage;
+        if (info) info.textContent = infoText || 'Imagen de referencia adjunta';
+        if (box) box.classList.remove('hidden');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+      } else {
+        if (img) img.src = '';
+        if (info) info.textContent = '';
+        if (box) box.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+      }
+    }
+
+    function clearReferenceImage() {
+      const fileInput = document.getElementById('fCameraInput');
+      if (fileInput) fileInput.value = '';
+      setReferenceImagePreview('', '');
+    }
+
+    function compressImageFileToDataUrl(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleCameraImageSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      try {
+        const compressed = await compressImageFileToDataUrl(file, 900, 0.72);
+        const approxKb = Math.round((compressed.length * 3) / 4 / 1024);
+        setReferenceImagePreview(compressed, `${file.name || 'Captura'} · ~${approxKb} KB`);
+        showToast('Imagen de referencia cargada y optimizada.', 'success');
+      } catch (err) {
+        console.error('Error procesando imagen:', err);
+        showToast('No se pudo cargar la imagen seleccionada.', 'warn');
+      }
+    }
+
+    // =========================================================================
+    // 4. INICIALIZACIÓN DE FIREBASE Y SINCRONIZACIÓN EN TIEMPO REAL
     // =========================================================================
     async function initCloudSync() {
       try {
@@ -1310,6 +1236,7 @@
                 id: docSnap.id,
                 efectivo: Number(data.efectivo) || 0,
                 costo: Number(data.costo) || 0,
+                referenceImage: data.referenceImage || '',
                 history: Array.isArray(data.history) ? data.history : []
               });
             });
@@ -1355,7 +1282,7 @@
     }
 
     // =========================================================================
-    // 4. SELECTOR DE USUARIO ACTIVO (8 INTEGRANTES) Y PERMISOS DE ROL
+    // 5. SELECTOR DE USUARIO ACTIVO (8 INTEGRANTES) Y PERMISOS DE ROL
     // =========================================================================
     function initActiveUserSelector() {
       const sel = document.getElementById('activeUserSelector');
@@ -1412,7 +1339,7 @@
     }
 
     // =========================================================================
-    // 5. UTILIDADES DE FECHA, MONEDA Y FOLIO AUTOMÁTICO (PROS-080+)
+    // 6. UTILIDADES DE FECHA, MONEDA Y FOLIO AUTOMÁTICO (PROS-080+)
     // =========================================================================
     function nowStamp() {
       const d = new Date();
@@ -1449,7 +1376,7 @@
     }
 
     // =========================================================================
-    // 6. POBLADO DE SELECTS Y FORMULARIO TIPO DISTINTAPAY
+    // 7. POBLADO DE SELECTS Y FORMULARIO TIPO DISTINTAPAY
     // =========================================================================
     function populateTeamSelects() {
       const respSelect = document.getElementById('fResponsable');
@@ -1501,8 +1428,10 @@
       };
 
       setVal('editingRecordId', '');
+      setVal('fPegadoRapido', '');
+      clearReferenceImage();
       setText('formModeTitle', 'Registrar Nueva Actividad / Prospecto');
-      setText('formModeSubtitle', 'El folio se genera automáticamente. Completa los campos y presiona Guardar Actividad.');
+      setText('formModeSubtitle', 'Pega la ficha en un solo paso o llena los campos y presiona Guardar Actividad.');
 
       const badge = document.getElementById('editingBadge');
       if (badge) badge.classList.add('hidden');
@@ -1536,6 +1465,7 @@
       };
 
       setVal('editingRecordId', rec.id);
+      setVal('fPegadoRapido', '');
       setVal('fFolio', rec.folio);
       setVal('fNombre', rec.nombre);
       setVal('fTelefono', rec.telefono || '');
@@ -1550,6 +1480,7 @@
       setVal('fCosto', rec.costo || 0);
       setVal('fDescripcion', rec.descripcion);
       setVal('fMotivoCambio', '');
+      setReferenceImagePreview(rec.referenceImage || '', rec.referenceImage ? 'Imagen de referencia guardada' : '');
 
       setText('formModeTitle', `Modificar Actividad · ${rec.folio}`);
       setText('formModeSubtitle', `Editando registro de ${rec.nombre}. Al guardar quedará registrado en la bitácora compartida.`);
@@ -1585,7 +1516,7 @@
     }
 
     // =========================================================================
-    // 7. OPERACIONES EN CLOUD FIRESTORE (GUARDAR, INICIAR, TERMINAR, BAJA)
+    // 8. OPERACIONES EN CLOUD FIRESTORE (GUARDAR, INICIAR, TERMINAR, BAJA)
     // =========================================================================
     async function persistRecordToCloud(recordObj) {
       if (!cloudReady || !currentAuthUser) {
@@ -1601,6 +1532,10 @@
 
     async function handleSaveActivity(event) {
       event.preventDefault();
+
+      if ((document.getElementById('fPegadoRapido')?.value || '').trim() && !document.getElementById('fNombre').value.trim()) {
+        parseQuickPasteText(false);
+      }
 
       const editId = document.getElementById('editingRecordId').value;
       const stamp = nowStamp();
@@ -1618,6 +1553,7 @@
       const costo = parseFloat(document.getElementById('fCosto').value) || 0;
       const descripcion = document.getElementById('fDescripcion').value.trim();
       const motivo = document.getElementById('fMotivoCambio').value.trim();
+      const referenceImage = currentReferenceImage || '';
 
       try {
         if (editId) {
@@ -1632,6 +1568,7 @@
           if (prev.zona !== zona) changes.push(`Zona: ${prev.zona} → ${zona}`);
           if ((prev.efectivo || 0) !== efectivo) changes.push(`Efectivo: ${formatMoney(prev.efectivo)} → ${formatMoney(efectivo)}`);
           if ((prev.costo || 0) !== costo) changes.push(`Costo: ${formatMoney(prev.costo)} → ${formatMoney(costo)}`);
+          if ((prev.referenceImage || '') !== referenceImage) changes.push(referenceImage ? 'Imagen de referencia actualizada' : 'Imagen de referencia eliminada');
 
           const detailText =
             (changes.length ? changes.join(' · ') : 'Actualización de datos generales') +
@@ -1652,6 +1589,7 @@
             efectivo,
             costo,
             descripcion,
+            referenceImage,
             updatedAt: stamp,
             history: [
               {
@@ -1683,13 +1621,14 @@
             efectivo,
             costo,
             descripcion,
+            referenceImage,
             updatedAt: stamp,
             history: [
               {
                 timestamp: stamp,
                 actor: activeUser,
                 action: 'ALTA NUEVA',
-                detail: `Capturada por ${activeUser} (Genera: ${genera}) · Responsable: ${responsable} · ${categoria} (${zona}) · Fecha: ${fecha}${motivo ? ' · Nota: ' + motivo : ''}`
+                detail: `Capturada por ${activeUser} (Genera: ${genera}) · Responsable: ${responsable} · ${categoria} (${zona}) · Fecha: ${fecha}${referenceImage ? ' · Con imagen de referencia' : ''}${motivo ? ' · Nota: ' + motivo : ''}`
               }
             ]
           };
@@ -1801,6 +1740,7 @@
         efectivo: parseFloat(document.getElementById('fEfectivo').value) || 0,
         costo: parseFloat(document.getElementById('fCosto').value) || 0,
         descripcion,
+        referenceImage: currentReferenceImage || '',
         updatedAt: stamp,
         history: [
           {
@@ -1856,6 +1796,7 @@
         efectivo: parseFloat(document.getElementById('fEfectivo').value) || 0,
         costo: parseFloat(document.getElementById('fCosto').value) || 0,
         descripcion,
+        referenceImage: currentReferenceImage || '',
         updatedAt: stamp,
         history: [
           {
@@ -1873,7 +1814,7 @@
     }
 
     // =========================================================================
-    // 8. RENDERIZADO DE CHIPS RÁPIDOS DE FOLIOS
+    // 9. RENDERIZADO DE CHIPS RÁPIDOS DE FOLIOS
     // =========================================================================
     function renderQuickFolioChips() {
       const container = document.getElementById('quickFolioChips');
@@ -1911,7 +1852,7 @@
     }
 
     // =========================================================================
-    // 9. MÓDULO DE AVANCE (GLOBAL Y POR CADA UNO DE LOS 8 RESPONSABLES)
+    // 10. MÓDULO DE AVANCE (GLOBAL Y POR CADA UNO DE LOS 8 RESPONSABLES)
     // =========================================================================
     function renderProgressModule() {
       const totalRegistrados = records.length;
@@ -2015,7 +1956,7 @@
     }
 
     // =========================================================================
-    // 10. LISTA DE CONSULTAS, RESUMEN WHATSAPP Y MODAL DE BITÁCORA
+    // 11. LISTA DE CONSULTAS, RESUMEN WHATSAPP Y MODAL DE BITÁCORA
     // =========================================================================
     function clearQueryFilters() {
       document.getElementById('qSearch').value = '';
@@ -2115,6 +2056,12 @@
                   ${r.descripcion}
                 </p>
 
+                ${r.referenceImage ? `
+                  <div class="pt-1">
+                    <img src="${r.referenceImage}" alt="Referencia ${r.folio}" class="max-h-36 rounded-lg border border-slate-400 object-contain bg-slate-100" />
+                  </div>
+                ` : ''}
+
                 <div class="flex items-center gap-3 flex-wrap text-xs font-bold text-black pt-1">
                   <span>👤 Responsable: <strong>${r.responsable}</strong></span>
                   <span>✍️ Genera: <strong>${r.genera || 'N/A'}</strong></span>
@@ -2211,7 +2158,7 @@
     }
 
     // =========================================================================
-    // 11. MODAL DE RESUMEN DIARIO PARA WHATSAPP POR INTEGRANTE
+    // 12. MODAL DE RESUMEN DIARIO PARA WHATSAPP POR INTEGRANTE
     // =========================================================================
     function openWhatsAppModal() {
       document.getElementById('waMemberSelect').value = activeUser;
@@ -2277,7 +2224,7 @@
     }
 
     // =========================================================================
-    // 12. NAVEGACIÓN ENTRE PESTAÑAS, EXPORTACIÓN Y RESTAURACIÓN EN NUBE
+    // 13. NAVEGACIÓN ENTRE PESTAÑAS, EXPORTACIÓN Y RESTAURACIÓN EN NUBE
     // =========================================================================
     function switchTab(tabNumber) {
       [1, 2, 3].forEach(n => {
@@ -2429,6 +2376,9 @@
     window.handleActiveUserChange = handleActiveUserChange;
     window.assignNextAutoFolio = assignNextAutoFolio;
     window.handleCategorySmartSuggestion = handleCategorySmartSuggestion;
+    window.parseQuickPasteText = parseQuickPasteText;
+    window.handleCameraImageSelected = handleCameraImageSelected;
+    window.clearReferenceImage = clearReferenceImage;
     window.prepareNewActivityForm = prepareNewActivityForm;
     window.loadRecordIntoForm = loadRecordIntoForm;
     window.focusEditSelectedOrCurrent = focusEditSelectedOrCurrent;
@@ -2452,7 +2402,7 @@
     window.exportCSV = exportCSV;
 
     // =========================================================================
-    // 13. INICIALIZACIÓN DE LA APLICACIÓN
+    // 14. INICIALIZACIÓN DE LA APLICACIÓN
     // =========================================================================
     function bootApp() {
       try {
