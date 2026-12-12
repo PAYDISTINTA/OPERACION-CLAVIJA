@@ -107,7 +107,7 @@
   <!-- Área de avisos flotantes en tiempo real -->
   <div id="toastArea" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
-  <!-- Encabezado superior del sistema -->
+  <!-- Encabezado superior simplificado -->
   <header class="bg-brand-900 text-white border-b-4 border-brand-600 shadow-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3">
@@ -126,7 +126,7 @@
           </div>
         </div>
 
-        <!-- Selector de usuario activo + Respaldos -->
+        <!-- Selector de usuario activo + Resumen WhatsApp -->
         <div class="flex items-center gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 bg-white text-black px-2.5 py-1.5 rounded-lg border-2 border-amber-400 shadow-xs">
             <label for="activeUserSelector" class="text-xs font-extrabold uppercase text-brand-900">Usuario Activo:</label>
@@ -140,43 +140,20 @@
           <button
             type="button"
             onclick="openWhatsAppModal()"
-            class="px-3 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-extrabold border border-emerald-700 transition cursor-pointer"
+            class="px-3.5 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-extrabold border border-emerald-700 transition cursor-pointer"
           >
             📲 Resumen WhatsApp
-          </button>
-
-          <button
-            type="button"
-            onclick="exportJSON()"
-            class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-white text-black text-xs font-extrabold border border-slate-400 transition cursor-pointer"
-          >
-            Respaldo JSON
-          </button>
-          <button
-            type="button"
-            onclick="exportCSV()"
-            class="px-3 py-2 rounded-lg bg-sky-200 hover:bg-sky-100 text-black text-xs font-extrabold border border-sky-600 transition cursor-pointer"
-          >
-            CSV / Excel
-          </button>
-          <button
-            type="button"
-            id="btnHeaderReset"
-            onclick="openResetModal()"
-            class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold border border-rose-800 transition cursor-pointer"
-          >
-            Restaurar Corte Base
           </button>
         </div>
       </div>
 
-      <!-- Barra de rol y permisos del usuario conectado -->
+      <!-- Barra de rol y estado de conexión -->
       <div id="userRoleBanner" class="mb-2 px-3 py-1.5 rounded-lg bg-brand-800 border border-brand-600 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span id="userRoleDescription" class="font-bold text-slate-100">Perfil activo: Rubén — Gerencia General (Acceso total, administración y bajas)</span>
+        <span id="userRoleDescription" class="font-bold text-slate-100">Perfil activo: Rubén — Gerencia General</span>
         <span id="cloudUidDisplay" class="font-mono text-[11px] text-amber-200">Sesión: inicializando...</span>
       </div>
 
-      <!-- Pestañas de navegación tipo DistintaPAY -->
+      <!-- Pestañas de navegación -->
       <nav aria-label="Secciones principales" class="flex items-end gap-1.5 overflow-x-auto pt-1">
         <button id="tab-1" type="button" onclick="switchTab(1)" class="top-tab top-tab-active">
           <span>1. Actividades y Alta</span>
@@ -195,7 +172,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-5">
 
     <!-- ===================================================================== -->
-    <!-- PESTAÑA 1: ACTIVIDADES Y ALTA (TARJETAS ESTILO DISTINTAPAY)            -->
+    <!-- PESTAÑA 1: ACTIVIDADES Y ALTA (COMPACTA Y ÁGIL)                        -->
     <!-- ===================================================================== -->
     <section id="section-1" class="space-y-4">
       <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-sm p-4 sm:p-6">
@@ -209,7 +186,7 @@
                 Registrar Nueva Actividad / Prospecto
               </h2>
               <p id="formModeSubtitle" class="text-xs font-semibold text-black">
-                Pega la ficha en un solo paso o llena los campos y presiona Guardar Actividad.
+                Pega la ficha en un solo paso, verifica los datos clave y presiona Guardar Actividad.
               </p>
             </div>
           </div>
@@ -247,17 +224,14 @@
             </div>
             <textarea
               id="fPegadoRapido"
-              rows="4"
+              rows="3"
               oninput="parseQuickPasteText(false)"
-              placeholder="Pega aquí el texto completo tal como llega (prospecto o venta/entrega). Ej:&#10;Maria Susana Arellano Contreras&#10;El domicilio es: Anillo vial 3 oriente, condominio la TRINIDAD #INT. 70 EXT. 12. LOS HEROES.&#10;Mi número de teléfono es: 4427148921&#10;Es casa propia, 8 años en el domicilio, mesera 6 meses..."
+              placeholder="Pega aquí el texto completo tal como llega (prospecto o venta/entrega). Separa automáticamente nombre, teléfono y domicilio..."
               class="dp-textarea bg-white"
             ></textarea>
-            <p class="text-[11px] font-semibold text-slate-700 mt-1">
-              Separa automáticamente nombre, teléfono y domicilio, y conserva todo el texto en la descripción. Puedes ajustar cualquier campo abajo antes de guardar.
-            </p>
           </div>
 
-          <!-- Fila 1: Folio Automático + Nombre Completo -->
+          <!-- Fila 1: Folio + Nombre Completo -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div class="md:col-span-4 dp-card">
               <div class="flex items-center justify-between mb-1">
@@ -285,31 +259,16 @@
             </div>
           </div>
 
-          <!-- Fila 2: Teléfono WhatsApp -->
-          <div class="dp-card">
-            <label for="fTelefono" class="dp-label">Teléfono WhatsApp / Contacto (10 dígitos o referencias)</label>
-            <input
-              id="fTelefono"
-              type="text"
-              placeholder="Ej. 4421234567"
-              class="dp-input"
-            />
-          </div>
+          <!-- Fila 2: Datos operativos clave visibles siempre -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="dp-card">
+              <label for="fOrigen" class="dp-label">Origen *</label>
+              <select id="fOrigen" required class="dp-select">
+                <option value="La Clavija">La Clavija</option>
+                <option value="Distinta.com">Distinta.com</option>
+              </select>
+            </div>
 
-          <!-- Fila 3: Dirección Completa -->
-          <div class="dp-card">
-            <label for="fDireccion" class="dp-label">Dirección Completa / Ubicación *</label>
-            <input
-              id="fDireccion"
-              type="text"
-              required
-              placeholder="Calle, número exterior/interior, colonia, municipio o referencia"
-              class="dp-input"
-            />
-          </div>
-
-          <!-- Fila 4: Categoría + Zona -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="dp-card">
               <label for="fCategoria" class="dp-label">Categoría *</label>
               <select id="fCategoria" onchange="handleCategorySmartSuggestion()" required class="dp-select">
@@ -322,23 +281,17 @@
             </div>
 
             <div class="dp-card">
-              <label for="fZona" class="dp-label">Zona *</label>
-              <select id="fZona" required class="dp-select">
-                <option value="Local">Local</option>
-                <option value="Foránea">Foránea</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Fila 5: Fecha de Programación + Estatus -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="dp-card">
-              <label for="fFecha" class="dp-label">Fecha de Programación *</label>
+              <label for="fFecha" class="dp-label">Fecha *</label>
               <input id="fFecha" type="date" required class="dp-input" />
             </div>
 
             <div class="dp-card">
-              <label for="fEstatus" class="dp-label">Estatus de Flujo *</label>
+              <label for="fResponsable" class="dp-label">Responsable *</label>
+              <select id="fResponsable" required class="dp-select"></select>
+            </div>
+
+            <div class="dp-card">
+              <label for="fEstatus" class="dp-label">Estatus *</label>
               <select id="fEstatus" required class="dp-select">
                 <option value="POR CONTACTAR">POR CONTACTAR</option>
                 <option value="POR VISITAR">POR VISITAR</option>
@@ -351,51 +304,85 @@
             </div>
           </div>
 
-          <!-- Fila 6: Responsable de Actividad + Quien Genera la Actividad -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="dp-card">
-              <label for="fResponsable" class="dp-label">Responsable de Actividad *</label>
-              <select id="fResponsable" required class="dp-select"></select>
+          <!-- Bloque desplegable para campos extraídos / complementarios -->
+          <details id="extraFieldsDetails" class="rounded-xl border-2 border-slate-300 bg-slate-50/80 overflow-hidden">
+            <summary class="px-4 py-3 text-xs sm:text-sm font-extrabold text-brand-950 cursor-pointer select-none flex items-center justify-between hover:bg-slate-100">
+              <span>📂 Ver / ajustar datos extraídos (Teléfono, Dirección, Zona, Montos, Descripción y Nota)</span>
+              <span class="text-[11px] font-bold text-brand-700">Toca para desplegar</span>
+            </summary>
+
+            <div class="p-3.5 space-y-3 border-t border-slate-300 bg-white">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="dp-card">
+                  <label for="fTelefono" class="dp-label">Teléfono WhatsApp / Contacto (10 dígitos)</label>
+                  <input id="fTelefono" type="text" placeholder="Ej. 4421234567" class="dp-input" />
+                </div>
+
+                <div class="dp-card">
+                  <label for="fZona" class="dp-label">Zona *</label>
+                  <select id="fZona" class="dp-select">
+                    <option value="Local">Local</option>
+                    <option value="Foránea">Foránea</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="dp-card">
+                <label for="fDireccion" class="dp-label">Dirección Completa / Ubicación</label>
+                <input
+                  id="fDireccion"
+                  type="text"
+                  placeholder="Calle, número exterior/interior, colonia, municipio o referencia"
+                  class="dp-input"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="dp-card">
+                  <label for="fGenera" class="dp-label">Quien Genera la Actividad</label>
+                  <select id="fGenera" class="dp-select"></select>
+                </div>
+
+                <div class="dp-card">
+                  <label for="fEfectivo" class="dp-label">Efectivo Préstamo / Bono ($ MXN)</label>
+                  <input id="fEfectivo" type="number" step="0.01" min="0" value="0" class="dp-input" />
+                </div>
+
+                <div class="dp-card">
+                  <label for="fCosto" class="dp-label">Costo Mercancía / Compra ($ MXN)</label>
+                  <input id="fCosto" type="number" step="0.01" min="0" value="0" class="dp-input" />
+                </div>
+              </div>
+
+              <div class="dp-card">
+                <label for="fDescripcion" class="dp-label">Descripción de la Actividad / Artículo / Aval</label>
+                <textarea
+                  id="fDescripcion"
+                  rows="2"
+                  placeholder="Ej. Entrega de bocina JBL 130 / Crédito $7,000 a 36 semanas con aval..."
+                  class="dp-textarea"
+                ></textarea>
+              </div>
+
+              <div class="dp-card bg-slate-50">
+                <label for="fMotivoCambio" class="dp-label">Nota de Bitácora / Motivo de Modificación (Opcional)</label>
+                <input
+                  id="fMotivoCambio"
+                  type="text"
+                  placeholder="Ej. Cliente pidió reagendar para el sábado..."
+                  class="dp-input"
+                />
+              </div>
             </div>
+          </details>
 
-            <div class="dp-card">
-              <label for="fGenera" class="dp-label">Quien Genera la Actividad *</label>
-              <select id="fGenera" required class="dp-select"></select>
-            </div>
-          </div>
-
-          <!-- Fila 7: Efectivo Comprometido + Costo Mercancía -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="dp-card">
-              <label for="fEfectivo" class="dp-label">Efectivo Préstamo / Bono ($ MXN)</label>
-              <input id="fEfectivo" type="number" step="0.01" min="0" value="0" class="dp-input" />
-            </div>
-
-            <div class="dp-card">
-              <label for="fCosto" class="dp-label">Costo Mercancía / Compra ($ MXN)</label>
-              <input id="fCosto" type="number" step="0.01" min="0" value="0" class="dp-input" />
-            </div>
-          </div>
-
-          <!-- Fila 8: Descripción Completa -->
-          <div class="dp-card">
-            <label for="fDescripcion" class="dp-label">Descripción de la Actividad / Artículo / Aval *</label>
-            <textarea
-              id="fDescripcion"
-              rows="2"
-              required
-              placeholder="Ej. Entrega de bocina JBL 130 / Crédito $7,000 a 36 semanas con aval..."
-              class="dp-textarea"
-            ></textarea>
-          </div>
-
-          <!-- Fila 8B: Botón de Cámara / Imagen de Referencia (Promociones y Banners de Descuento) -->
+          <!-- Botón de Cámara / Imagen de Referencia (Promociones y Banners de Descuento) -->
           <div class="dp-card bg-amber-50/60 border-amber-400">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <label class="dp-label !mb-0.5">📷 Foto / Banner de Referencia (Promociones y Precio de Descuento)</label>
                 <p class="text-[11px] font-semibold text-slate-700">
-                  Opcional. Toma foto con la cámara del celular o sube el banner con precio de descuento como referencia.
+                  Opcional. Toma foto con la cámara o sube el banner con precio de descuento como referencia.
                 </p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
@@ -430,38 +417,19 @@
                 id="referenceImagePreviewImg"
                 src=""
                 alt="Vista previa de referencia / banner"
-                class="w-24 h-24 object-cover rounded-lg border border-slate-400 shrink-0"
+                onclick="openImageLightbox(this.src, 'Vista previa del banner')"
+                class="w-24 h-24 object-cover rounded-lg border border-slate-400 shrink-0 cursor-zoom-in"
               />
               <div class="text-xs font-semibold text-black space-y-1">
-                <p class="font-extrabold">Imagen de referencia lista para guardar</p>
+                <p class="font-extrabold">Imagen de referencia lista (toca para ampliar)</p>
                 <p id="referenceImageInfo" class="text-[11px] text-slate-700"></p>
               </div>
             </div>
           </div>
 
-          <!-- Fila 9: Comentario / Motivo de cambio o baja -->
-          <div class="dp-card bg-slate-50">
-            <label for="fMotivoCambio" class="dp-label">Nota de Bitácora / Motivo de Modificación o Baja (Opcional)</label>
-            <input
-              id="fMotivoCambio"
-              type="text"
-              placeholder="Ej. Cliente pidió reagendar para el sábado / Se da de baja por solicitud duplicada..."
-              class="dp-input"
-            />
-          </div>
-
-          <!-- Barra de Botones Principales: Guardar, Modificar, Iniciar, Terminar, Cancelar / Dar de Baja -->
+          <!-- Barra de Botones Principales (sin botón duplicado de Modificar) -->
           <div class="pt-2 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 border-t-2 border-slate-200">
             <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                id="btnFormModificar"
-                onclick="focusEditSelectedOrCurrent()"
-                class="px-3.5 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-black text-xs sm:text-sm font-extrabold border-2 border-amber-700 shadow-xs transition cursor-pointer"
-              >
-                ✏️ Modificar
-              </button>
-
               <button
                 type="button"
                 id="btnFormIniciar"
@@ -501,19 +469,19 @@
         </form>
       </div>
 
-      <!-- Banda inferior de tarjetas rápidas por folio estilo DistintaPAY -->
+      <!-- Banda inferior de tarjetas rápidas SOLO ACTIVAS -->
       <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-sm p-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-black">
-              Accesos Rápidos por Folio (Haz clic en una tarjeta para cargar, modificar, iniciar, terminar o dar de baja)
+              Accesos Rápidos por Folio Activo (Pendientes y En Ruta)
             </h3>
             <p class="text-xs font-semibold text-slate-700">
-              Sincronizados en tiempo real entre los 8 integrantes del equipo
+              Toca cualquier folio para cargarlo en el formulario. Los terminados y bajas están en la pestaña 3.
             </p>
           </div>
           <span id="quickChipsCount" class="text-xs font-extrabold px-3 py-1 rounded-full bg-brand-100 text-brand-950 border border-brand-300 self-start sm:self-auto">
-            0 folios
+            0 activos
           </span>
         </div>
 
@@ -562,7 +530,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- PESTAÑA 3: LISTA DE CONSULTAS Y BITÁCORA                              -->
+    <!-- PESTAÑA 3: LISTA DE CONSULTAS, RESPALDOS Y BITÁCORA                   -->
     <!-- ===================================================================== -->
     <section id="section-3" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-sm p-4 space-y-3">
@@ -570,13 +538,36 @@
           <h2 class="text-lg font-extrabold text-brand-700">
             Consulta General de Actividades, Rutas y Bitácora
           </h2>
-          <button
-            type="button"
-            onclick="clearQueryFilters()"
-            class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-black text-xs font-extrabold border border-slate-400 transition cursor-pointer self-start sm:self-auto"
-          >
-            Limpiar Filtros
-          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onclick="applyMyTodayFilter()"
+              class="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold border border-brand-900 transition cursor-pointer"
+            >
+              📌 Mis Pendientes de Hoy
+            </button>
+            <button
+              type="button"
+              onclick="exportCSV()"
+              class="px-3 py-1.5 rounded-lg bg-sky-200 hover:bg-sky-100 text-black text-xs font-extrabold border border-sky-600 transition cursor-pointer"
+            >
+              CSV / Excel
+            </button>
+            <button
+              type="button"
+              onclick="exportJSON()"
+              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-black text-xs font-extrabold border border-slate-400 transition cursor-pointer"
+            >
+              Respaldo JSON
+            </button>
+            <button
+              type="button"
+              onclick="clearQueryFilters()"
+              class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-black text-xs font-extrabold border border-slate-400 transition cursor-pointer"
+            >
+              Limpiar Filtros
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -589,6 +580,7 @@
             <label for="qEstatus" class="dp-label">Estatus</label>
             <select id="qEstatus" onchange="renderConsultations()" class="dp-select">
               <option value="ACTIVAS">Activas (Sin Terminar/Cancelar)</option>
+              <option value="VENCIDAS">⚠️ Solo Vencidas</option>
               <option value="TODAS">Todas (Incluye Terminadas y Bajas)</option>
               <option value="POR CONTACTAR">POR CONTACTAR</option>
               <option value="POR VISITAR">POR VISITAR</option>
@@ -597,6 +589,15 @@
               <option value="EN RUTA / INICIADA">EN RUTA / INICIADA</option>
               <option value="TERMINADA">TERMINADA</option>
               <option value="CANCELADA / BAJA">CANCELADA / BAJA</option>
+            </select>
+          </div>
+
+          <div class="dp-card">
+            <label for="qOrigen" class="dp-label">Origen</label>
+            <select id="qOrigen" onchange="renderConsultations()" class="dp-select">
+              <option value="TODOS">La Clavija y Distinta.com</option>
+              <option value="La Clavija">La Clavija</option>
+              <option value="Distinta.com">Distinta.com</option>
             </select>
           </div>
 
@@ -631,8 +632,8 @@
             <select id="qGenera" onchange="renderConsultations()" class="dp-select"></select>
           </div>
 
-          <div class="dp-card sm:col-span-2">
-            <label for="qFecha" class="dp-label">Filtrar por Fecha de Programación</label>
+          <div class="dp-card">
+            <label for="qFecha" class="dp-label">Fecha de Programación</label>
             <input id="qFecha" onchange="renderConsultations()" type="date" class="dp-input" />
           </div>
         </div>
@@ -673,7 +674,7 @@
     </div>
   </div>
 
-  <!-- Modal de Resumen Diario para WhatsApp por Integrante -->
+  <!-- Modal de Resumen Diario para WhatsApp -->
   <div id="whatsappModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border-2 border-emerald-800 max-w-xl w-full shadow-2xl overflow-hidden">
       <div class="bg-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
@@ -714,25 +715,45 @@
     </div>
   </div>
 
-  <!-- Modal de Confirmación para Restaurar Corte Base -->
-  <div id="resetModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+  <!-- Modal de Motivo Obligatorio para Cancelar / Dar de Baja -->
+  <div id="cancelReasonModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border-2 border-rose-700 max-w-md w-full shadow-2xl overflow-hidden">
-      <div class="bg-rose-700 text-white px-5 py-3.5">
-        <h3 class="text-base sm:text-lg font-extrabold">Restaurar Corte Base (31 Registros)</h3>
+      <div class="bg-rose-700 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-extrabold">🚫 Motivo de Cancelación / Baja</h3>
+        <button type="button" onclick="closeCancelReasonModal()" class="px-2 py-0.5 rounded bg-white/15 text-sm font-extrabold cursor-pointer">✕</button>
       </div>
       <div class="p-5 space-y-3">
-        <p class="text-sm font-semibold text-black leading-relaxed">
-          Esta acción restablecerá en la nube compartida los 31 registros activos del corte del 9 de diciembre de 2026. Solo disponible para Gerencia General (Rubén).
+        <p id="cancelReasonLabel" class="text-xs sm:text-sm font-bold text-black">
+          Escribe el motivo obligatorio para registrar la baja en la bitácora:
         </p>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-black text-xs font-extrabold cursor-pointer">
-            Cancelar
+        <textarea
+          id="cancelReasonInput"
+          rows="3"
+          placeholder="Ej. Cliente canceló compra / Solicitud duplicada / No cumplió con aval..."
+          class="dp-textarea"
+        ></textarea>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeCancelReasonModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-black text-xs font-extrabold cursor-pointer">
+            Volver
           </button>
-          <button type="button" onclick="executeResetBase()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer">
-            Sí, Restaurar Corte
+          <button type="button" onclick="confirmCancelWithReason()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer">
+            Confirmar Baja
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Lightbox para ampliar Banners / Fotos de Referencia -->
+  <div id="imageLightboxModal" onclick="closeImageLightbox()" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="relative max-w-3xl w-full flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between text-white px-1">
+        <span id="lightboxCaption" class="text-sm font-extrabold">Imagen de referencia</span>
+        <button type="button" onclick="closeImageLightbox()" class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm font-extrabold cursor-pointer">
+          ✕ Cerrar
+        </button>
+      </div>
+      <img id="lightboxImg" src="" alt="Banner ampliado" class="max-h-[82vh] w-auto rounded-xl border-2 border-white shadow-2xl object-contain bg-black" />
     </div>
   </div>
 
@@ -744,8 +765,6 @@
       collection,
       doc,
       setDoc,
-      deleteDoc,
-      getDocs,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -763,6 +782,7 @@
     };
 
     const FIRESTORE_COLLECTION_NAME = "actividades_operativas";
+    const ADMIN_PIN = "1234"; // Cambia este PIN de 4 dígitos si deseas personalizar el acceso a Gerencia
 
     // =========================================================================
     // 1. EQUIPO DE 8 INTEGRANTES Y PERFILES OPERATIVOS
@@ -779,11 +799,13 @@
     ];
 
     const TEAM_MEMBERS = TEAM_PROFILES.map(p => p.name);
-    const ACTIVE_USER_SESSION_KEY = 'laclavi_distinta_active_member_v3';
+    const ACTIVE_USER_STORAGE_KEY = 'laclavi_distinta_active_member_persistent_v4';
 
     let activeUser = 'Rubén';
     let records = [];
     let currentReferenceImage = '';
+    let pendingCancelRecordId = null;
+    let pendingCancelIsNewForm = false;
     let db = null;
     let auth = null;
     let currentAuthUser = null;
@@ -807,229 +829,57 @@
       return doc(db, FIRESTORE_COLLECTION_NAME, recordId);
     }
 
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isRecordOverdue(r) {
+      if (!r || !r.fecha) return false;
+      if (r.estatus === 'TERMINADA' || r.estatus === 'CANCELADA / BAJA') return false;
+      return r.fecha < getTodayIsoDate();
+    }
+
     // =========================================================================
-    // 2. CORTE BASE DE 31 REGISTROS ACTIVOS (MIÉRCOLES 9 DE DICIEMBRE 2026)
+    // 2. CORTE BASE DE 31 REGISTROS (SOLO SI LA COLECCIÓN ESTÁ VACÍA)
     // =========================================================================
     function buildInitialRecords() {
       const baseTime = '09/12/2026 21:00:00';
       const raw = [
-        {
-          id: 'rec-pros-074', folio: 'PROS-074', nombre: 'Jair Ulises Campos Cruz',
-          telefono: '5664268228 / 5655167501', direccion: 'Calle Central, Condominio Garza #391, Casa 24',
-          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Crédito $7,000.00 a 36 semanas con aval. Rentando casa familiar (10 años); Desarrolladora Altelus. Aval: Alma Miriam Gallegos Gallegos (4421095808), Av. Puertas del Sol, Fracc. Urbi Villas del Real Int. Sagrega #45.'
-        },
-        {
-          id: 'rec-pros-073', folio: 'PROS-073', nombre: 'Omar Antonio Hernández Valencia',
-          telefono: '4424319669', direccion: 'Prolongación Bernardo Quintana 4018 int 4C, La Loma',
-          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Pantalla TCL de 65" a crédito con aval. Rentando (3 años en domicilio); Auxiliar Administrativo en CEDIS Walmart (3 meses).'
-        },
-        {
-          id: 'rec-pros-072', folio: 'PROS-072', nombre: 'Diego Soto Antonio',
-          telefono: '5642112911', direccion: 'Pirineos 115, Colonia Loma Bonita, Santiago de Querétaro',
-          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Crédito $5,000.00 a 36 semanas. Casa propia (presentará estado de cuenta Infonavit, 2 años); chofer en empresa Cerco (3 años).'
-        },
-        {
-          id: 'rec-pros-071', folio: 'PROS-071', nombre: 'José Carlos Moreno Álvarez',
-          telefono: '4461979141', direccion: 'Bosques de Ahuehuete 107',
-          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Consola PlayStation 5 Slim Digital Bundle Fortnite a crédito semanal con aval. Casa de su mamá (ella será su aval, 2 años); conductor Uber (10 años).'
-        },
-        {
-          id: 'rec-pros-070', folio: 'PROS-070', nombre: 'Alma Yolanda Don Payan',
-          telefono: '4422504423 / 4426703834', direccion: 'Calle Puerta del Encino 121, Colonia Puertas de San Miguel',
-          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Refrigerador a crédito con aval. Casa de yerno-aval (6 años); vendedor ambulante (5 años). Mamá de Priscila Don Payan.'
-        },
-        {
-          id: 'rec-pros-069', folio: 'PROS-069', nombre: 'Erika Quintana Manuel',
-          telefono: '4461186090', direccion: 'Calle Santa Genoveva 21, Villas La Piedad',
-          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Crédito $7,000.00 a 36 semanas. Casa propia (3 años); analista de torre de control (2 años).'
-        },
-        {
-          id: 'rec-pros-068', folio: 'PROS-068', nombre: 'Maria Susana Arellano Contreras',
-          telefono: '4427148921', direccion: 'Anillo Vial 3 Oriente, Condominio La Trinidad #Int. 70 Ext. 12, Los Héroes',
-          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR VISITAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Visita domiciliaria y verificación — Crédito $7,000.00 a 36 semanas. Casa propia (8 años); trabajo en casa (+2 años) y mesera (6 meses).'
-        },
-        {
-          id: 'rec-pros-066', folio: 'PROS-066', nombre: 'Revisión de listado de clientes para regalo de fin de año',
-          telefono: 'Interno', direccion: 'Oficina Central / Cartera',
-          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Rubén', efectivo: 0, costo: 0,
-          descripcion: 'Revisión de listado de clientes puntuales para obsequios de fin de año.'
-        },
-        {
-          id: 'rec-pros-063', folio: 'PROS-063', nombre: 'Magda Rivera Gómez (Cta. 172D)',
-          telefono: 'En expediente', direccion: 'Cartera Distinta.com (Cuenta 172D)',
-          categoria: 'Cotización', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Valeria', efectivo: 0, costo: 0,
-          descripcion: 'Calcular y sacar descuento por pronto pago en cuenta 172D.'
-        },
-        {
-          id: 'rec-pros-062', folio: 'PROS-062', nombre: 'Neftalí — Entrega de cuentas para demanda',
-          telefono: 'En expediente', direccion: 'Oficina / Despacho Externo',
-          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Andrea', efectivo: 0, costo: 0,
-          descripcion: 'Entrega de cuentas para demanda (falta firma de contratos y llenado de fechas en pagarés).'
-        },
-        {
-          id: 'rec-pros-035', folio: 'PROS-035', nombre: 'Diana Sarahi Gonzales',
-          telefono: 'En expediente', direccion: 'Por confirmar domicilio en ruta',
-          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR VISITAR',
-          responsable: 'Rubén', genera: 'Saúl', efectivo: 0, costo: 0,
-          descripcion: 'Visita para cambio de plan de pagos.'
-        },
-        {
-          id: 'rec-pros-046', folio: 'PROS-046', nombre: 'Erika Villagrán Sixtos y Griselda Villagrán',
-          telefono: 'En expediente', direccion: 'Por confirmar domicilio en ruta',
-          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR VISITAR',
-          responsable: 'Rubén', genera: 'Saúl', efectivo: 0, costo: 0,
-          descripcion: 'Visita para junta de saldos en una sola cuenta.'
-        },
-        {
-          id: 'rec-pros-041', folio: 'PROS-041', nombre: 'Leslie Cuellar',
-          telefono: 'En expediente', direccion: 'Prados del Rincón II',
-          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Volver a contactar — Lavadora doble Atvio 18 kg (pendiente de aval).'
-        },
-        {
-          id: 'rec-pros-067', folio: 'PROS-067', nombre: 'Pedido Mercado Libre: volante de videojuegos y funda de celular',
-          telefono: 'N/A', direccion: 'Mercado Libre / Oficina',
-          categoria: 'Compra', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'David', efectivo: 0, costo: 0,
-          descripcion: 'Pedir en Mercado Libre volante de videojuegos y funda de celular.'
-        },
-        {
-          id: 'rec-pros-056', folio: 'PROS-056', nombre: 'Pago de etiquetas promocionales',
-          telefono: 'Interno', direccion: 'Oficina / Proveedor Diseño',
-          categoria: 'Compra', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Valeria', genera: 'Valeria', efectivo: 0, costo: 0,
-          descripcion: 'Pago de etiquetas promocionales para regalos de fin de año.'
-        },
-        {
-          id: 'rec-pros-060', folio: 'PROS-060', nombre: 'Tirar basura de oficina',
-          telefono: 'Interno', direccion: 'Oficina La Clavija / Distinta.com',
-          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR',
-          responsable: 'Fernando', genera: 'Rubén', efectivo: 0, costo: 0,
-          descripcion: 'Retiro y disposición de basura de oficina.'
-        },
-        {
-          id: 'rec-pros-048', folio: 'PROS-048', nombre: 'Mariana Hernández Chávez',
-          telefono: 'En expediente', direccion: 'Por confirmar domicilio',
-          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-11', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Contacto de seguimiento para validación de solicitud.'
-        },
-        {
-          id: 'rec-pros-061', folio: 'PROS-061', nombre: 'Paola Andrea Álvarez Moreno',
-          telefono: 'En expediente', direccion: 'Por confirmar domicilio',
-          categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-11', estatus: 'POR CONTACTAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Contactar prospecto para seguimiento de trámite.'
-        },
-        {
-          id: 'rec-pros-049', folio: 'PROS-049', nombre: 'Revisión técnica / Servicio en campo (Viernes)',
-          telefono: 'En expediente', direccion: 'Ruta Viernes Querétaro',
-          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-11', estatus: 'POR VISITAR',
-          responsable: 'Fernando', genera: 'Rubén', efectivo: 0, costo: 0,
-          descripcion: 'Revisión técnica y atención en campo.'
-        },
-        {
-          id: 'rec-pros-057', folio: 'PROS-057', nombre: 'Ruta Cobranza Agrupada: Rosa (Lira), Magdalena (La Palma) y Dolores (El Colorado)',
-          telefono: 'En expediente', direccion: 'Lira, La Palma (Pedro Escobedo) y El Colorado (El Marqués)',
-          categoria: 'Prospecto', zona: 'Foránea', fecha: '2026-12-12', estatus: 'POR VISITAR',
-          responsable: 'Rubén', genera: 'Saúl', efectivo: 0, costo: 0,
-          descripcion: 'Visitas de cobranza en ruta agrupada (consolida folios 057, 058 y 059).'
-        },
-        {
-          id: 'rec-pros-055', folio: 'PROS-055', nombre: 'Carolina González Aguilar',
-          telefono: '4423422219', direccion: 'Alfonso Reyes 403, El Tintero',
-          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'POR VISITAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Visita domiciliaria — Crédito $7,000.00 a 36 semanas con aval. Casa papás (15 años), veterinaria (+12 años) y Uber.'
-        },
-        {
-          id: 'rec-pros-045', folio: 'PROS-045', nombre: 'Ana Rosa Nieves Calzada',
-          telefono: 'En expediente', direccion: 'Primera Privada Pinos 82, La Venta, Pedro Escobedo',
-          categoria: 'Préstamo', zona: 'Foránea', fecha: '2026-12-12', estatus: 'POR VISITAR',
-          responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0,
-          descripcion: 'Recolección de documentos — Crédito $7,000.00 a 36 semanas con aval. 45 años en casa familiar de abuelos; taquería (1 año) y catálogo.'
-        },
-        {
-          id: 'rec-pros-076', folio: 'PROS-076', nombre: 'Sergio Martínez de Jesús',
-          telefono: 'En expediente', direccion: 'La D, Pedro Escobedo',
-          categoria: 'Préstamo', zona: 'Foránea', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Rubén', genera: 'Rubén', efectivo: 5000, costo: 0,
-          descripcion: 'Entrega de préstamo en efectivo de $5,000.00 (asignado por excepción a Rubén).'
-        },
-        {
-          id: 'rec-pros-065', folio: 'PROS-065', nombre: 'Visita a Apaseo el Alto (Cama cuna y cajonera)',
-          telefono: 'Proveedor', direccion: 'Apaseo el Alto, Gto.',
-          categoria: 'Compra', zona: 'Foránea', fecha: '2026-12-12', estatus: 'POR VISITAR',
-          responsable: 'Fernando', genera: 'Andrea', efectivo: 0, costo: 7500,
-          descripcion: 'Visita a Apaseo el Alto por cama cuna ($5,900.00) y cajonera de 6 cajones ($1,600.00). Subtotal: $7,500.00.'
-        },
-        {
-          id: 'rec-pros-019', folio: 'PROS-019', nombre: 'Patricia Cruz Sanchez',
-          telefono: 'En expediente', direccion: 'Cascada de Tamazopo #134, Misión San Juan, La Negreta',
-          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando', genera: 'Rubén', efectivo: 5000, costo: 0,
-          descripcion: 'Entrega de préstamo en efectivo por $5,000.00 (24 semanas).'
-        },
-        {
-          id: 'rec-pros-075', folio: 'PROS-075', nombre: 'Lucero Bárcenas',
-          telefono: 'En expediente', direccion: 'San Pedrito Peñuelas, Querétaro',
-          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando', genera: 'Rubén', efectivo: 5000, costo: 0,
-          descripcion: 'Entrega de préstamo en efectivo por $5,000.00.'
-        },
-        {
-          id: 'rec-pros-078', folio: 'PROS-078', nombre: 'Sandra Elizabeth García',
-          telefono: 'En expediente', direccion: 'Por confirmar domicilio',
-          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando', genera: 'Rubén', efectivo: 5000, costo: 0,
-          descripcion: 'Entrega de préstamo en efectivo por $5,000.00.'
-        },
-        {
-          id: 'rec-rec-001', folio: 'REC-001', nombre: 'Carmen Ramírez Rosales (Bono Recomendación)',
-          telefono: 'En expediente', direccion: 'Querétaro (Por confirmar)',
-          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'RECOMENDACIÓN',
-          responsable: 'Fernando', genera: 'Araceli', efectivo: 350, costo: 0,
-          descripcion: 'Compensación por recomendación ($350.00) ligada a PROS-007.'
-        },
-        {
-          id: 'rec-rec-003', folio: 'REC-003', nombre: 'Adriana Magdalena Hernández Mendoza (Bono Recomendación)',
-          telefono: 'En expediente', direccion: 'Querétaro (Por confirmar)',
-          categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'RECOMENDACIÓN',
-          responsable: 'Fernando', genera: 'Araceli', efectivo: 350, costo: 0,
-          descripcion: 'Compensación por recomendación ($350.00) ligada a PROS-011.'
-        },
-        {
-          id: 'rec-pros-077', folio: 'PROS-077', nombre: 'Sergio Alonso Cabrera',
-          telefono: 'En expediente', direccion: 'Colonia El Mirador, Querétaro',
-          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando', genera: 'David', efectivo: 0, costo: 0,
-          descripcion: 'Entrega de volante para consola de videojuego (Volante Gamer Alámbrico con Pedales y Palanca; Contado $2,449.00; 52 sem).'
-        },
-        {
-          id: 'rec-pros-079', folio: 'PROS-079', nombre: 'Luz María Guevara',
-          telefono: 'En expediente', direccion: 'Fraccionamiento Los Héroes, Querétaro',
-          categoria: 'Artículo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA',
-          responsable: 'Fernando', genera: 'Rubén', efectivo: 0, costo: 0,
-          descripcion: 'Entrega de Bocina JBL 130 (actualizado).'
-        }
+        { id: 'rec-pros-074', folio: 'PROS-074', origen: 'La Clavija', nombre: 'Jair Ulises Campos Cruz', telefono: '5664268228 / 5655167501', direccion: 'Calle Central, Condominio Garza #391, Casa 24', categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Crédito $7,000.00 a 36 semanas con aval. Rentando casa familiar (10 años); Desarrolladora Altelus. Aval: Alma Miriam Gallegos Gallegos (4421095808), Av. Puertas del Sol, Fracc. Urbi Villas del Real Int. Sagrega #45.' },
+        { id: 'rec-pros-073', folio: 'PROS-073', origen: 'La Clavija', nombre: 'Omar Antonio Hernández Valencia', telefono: '4424319669', direccion: 'Prolongación Bernardo Quintana 4018 int 4C, La Loma', categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Pantalla TCL de 65" a crédito con aval. Rentando (3 años en domicilio); Auxiliar Administrativo en CEDIS Walmart (3 meses).' },
+        { id: 'rec-pros-072', folio: 'PROS-072', origen: 'La Clavija', nombre: 'Diego Soto Antonio', telefono: '5642112911', direccion: 'Pirineos 115, Colonia Loma Bonita, Santiago de Querétaro', categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Crédito $5,000.00 a 36 semanas. Casa propia (presentará estado de cuenta Infonavit, 2 años); chofer en empresa Cerco (3 años).' },
+        { id: 'rec-pros-071', folio: 'PROS-071', origen: 'La Clavija', nombre: 'José Carlos Moreno Álvarez', telefono: '4461979141', direccion: 'Bosques de Ahuehuete 107', categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Consola PlayStation 5 Slim Digital Bundle Fortnite a crédito semanal con aval. Casa de su mamá (ella será su aval, 2 años); conductor Uber (10 años).' },
+        { id: 'rec-pros-070', folio: 'PROS-070', origen: 'La Clavija', nombre: 'Alma Yolanda Don Payan', telefono: '4422504423 / 4426703834', direccion: 'Calle Puerta del Encino 121, Colonia Puertas de San Miguel', categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Refrigerador a crédito con aval. Casa de yerno-aval (6 años); vendedor ambulante (5 años). Mamá de Priscila Don Payan.' },
+        { id: 'rec-pros-069', folio: 'PROS-069', origen: 'La Clavija', nombre: 'Erika Quintana Manuel', telefono: '4461186090', direccion: 'Calle Santa Genoveva 21, Villas La Piedad', categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Crédito $7,000.00 a 36 semanas. Casa propia (3 años); analista de torre de control (2 años).' },
+        { id: 'rec-pros-068', folio: 'PROS-068', origen: 'La Clavija', nombre: 'Maria Susana Arellano Contreras', telefono: '4427148921', direccion: 'Anillo Vial 3 Oriente, Condominio La Trinidad #Int. 70 Ext. 12, Los Héroes', categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR VISITAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Visita domiciliaria y verificación — Crédito $7,000.00 a 36 semanas. Casa propia (8 años); trabajo en casa (+2 años) y mesera (6 meses).' },
+        { id: 'rec-pros-066', folio: 'PROS-066', origen: 'La Clavija', nombre: 'Revisión de listado de clientes para regalo de fin de año', telefono: 'Interno', direccion: 'Oficina Central / Cartera', categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Rubén', efectivo: 0, costo: 0, descripcion: 'Revisión de listado de clientes puntuales para obsequios de fin de año.' },
+        { id: 'rec-pros-063', folio: 'PROS-063', origen: 'Distinta.com', nombre: 'Magda Rivera Gómez (Cta. 172D)', telefono: 'En expediente', direccion: 'Cartera Distinta.com (Cuenta 172D)', categoria: 'Cotización', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Valeria', efectivo: 0, costo: 0, descripcion: 'Calcular y sacar descuento por pronto pago en cuenta 172D.' },
+        { id: 'rec-pros-062', folio: 'PROS-062', origen: 'La Clavija', nombre: 'Neftalí — Entrega de cuentas para demanda', telefono: 'En expediente', direccion: 'Oficina / Despacho Externo', categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Andrea', efectivo: 0, costo: 0, descripcion: 'Entrega de cuentas para demanda (falta firma de contratos y llenado de fechas en pagarés).' },
+        { id: 'rec-pros-035', folio: 'PROS-035', origen: 'La Clavija', nombre: 'Diana Sarahi Gonzales', telefono: 'En expediente', direccion: 'Por confirmar domicilio en ruta', categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR VISITAR', responsable: 'Rubén', genera: 'Saúl', efectivo: 0, costo: 0, descripcion: 'Visita para cambio de plan de pagos.' },
+        { id: 'rec-pros-046', folio: 'PROS-046', origen: 'La Clavija', nombre: 'Erika Villagrán Sixtos y Griselda Villagrán', telefono: 'En expediente', direccion: 'Por confirmar domicilio en ruta', categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-10', estatus: 'POR VISITAR', responsable: 'Rubén', genera: 'Saúl', efectivo: 0, costo: 0, descripcion: 'Visita para junta de saldos en una sola cuenta.' },
+        { id: 'rec-pros-041', folio: 'PROS-041', origen: 'La Clavija', nombre: 'Leslie Cuellar', telefono: 'En expediente', direccion: 'Prados del Rincón II', categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Volver a contactar — Lavadora doble Atvio 18 kg (pendiente de aval).' },
+        { id: 'rec-pros-067', folio: 'PROS-067', origen: 'La Clavija', nombre: 'Pedido Mercado Libre: volante de videojuegos y funda de celular', telefono: 'N/A', direccion: 'Mercado Libre / Oficina', categoria: 'Compra', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'David', efectivo: 0, costo: 0, descripcion: 'Pedir en Mercado Libre volante de videojuegos y funda de celular.' },
+        { id: 'rec-pros-056', folio: 'PROS-056', origen: 'Distinta.com', nombre: 'Pago de etiquetas promocionales', telefono: 'Interno', direccion: 'Oficina / Proveedor Diseño', categoria: 'Compra', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Valeria', genera: 'Valeria', efectivo: 0, costo: 0, descripcion: 'Pago de etiquetas promocionales para regalos de fin de año.' },
+        { id: 'rec-pros-060', folio: 'PROS-060', origen: 'La Clavija', nombre: 'Tirar basura de oficina', telefono: 'Interno', direccion: 'Oficina La Clavija / Distinta.com', categoria: 'Artículo', zona: 'Local', fecha: '2026-12-10', estatus: 'POR CONTACTAR', responsable: 'Fernando', genera: 'Rubén', efectivo: 0, costo: 0, descripcion: 'Retiro y disposición de basura de oficina.' },
+        { id: 'rec-pros-048', folio: 'PROS-048', origen: 'La Clavija', nombre: 'Mariana Hernández Chávez', telefono: 'En expediente', direccion: 'Por confirmar domicilio', categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-11', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Contacto de seguimiento para validación de solicitud.' },
+        { id: 'rec-pros-061', folio: 'PROS-061', origen: 'La Clavija', nombre: 'Paola Andrea Álvarez Moreno', telefono: 'En expediente', direccion: 'Por confirmar domicilio', categoria: 'Prospecto', zona: 'Local', fecha: '2026-12-11', estatus: 'POR CONTACTAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Contactar prospecto para seguimiento de trámite.' },
+        { id: 'rec-pros-049', folio: 'PROS-049', origen: 'La Clavija', nombre: 'Revisión técnica / Servicio en campo (Viernes)', telefono: 'En expediente', direccion: 'Ruta Viernes Querétaro', categoria: 'Artículo', zona: 'Local', fecha: '2026-12-11', estatus: 'POR VISITAR', responsable: 'Fernando', genera: 'Rubén', efectivo: 0, costo: 0, descripcion: 'Revisión técnica y atención en campo.' },
+        { id: 'rec-pros-057', folio: 'PROS-057', origen: 'La Clavija', nombre: 'Ruta Cobranza Agrupada: Rosa (Lira), Magdalena (La Palma) y Dolores (El Colorado)', telefono: 'En expediente', direccion: 'Lira, La Palma (Pedro Escobedo) y El Colorado (El Marqués)', categoria: 'Prospecto', zona: 'Foránea', fecha: '2026-12-12', estatus: 'POR VISITAR', responsable: 'Rubén', genera: 'Saúl', efectivo: 0, costo: 0, descripcion: 'Visitas de cobranza en ruta agrupada (consolida folios 057, 058 y 059).' },
+        { id: 'rec-pros-055', folio: 'PROS-055', origen: 'La Clavija', nombre: 'Carolina González Aguilar', telefono: '4423422219', direccion: 'Alfonso Reyes 403, El Tintero', categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'POR VISITAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Visita domiciliaria — Crédito $7,000.00 a 36 semanas con aval. Casa papás (15 años), veterinaria (+12 años) y Uber.' },
+        { id: 'rec-pros-045', folio: 'PROS-045', origen: 'La Clavija', nombre: 'Ana Rosa Nieves Calzada', telefono: 'En expediente', direccion: 'Primera Privada Pinos 82, La Venta, Pedro Escobedo', categoria: 'Préstamo', zona: 'Foránea', fecha: '2026-12-12', estatus: 'POR VISITAR', responsable: 'Rubén', genera: 'Araceli', efectivo: 0, costo: 0, descripcion: 'Recolección de documentos — Crédito $7,000.00 a 36 semanas con aval. 45 años en casa familiar de abuelos; taquería (1 año) y catálogo.' },
+        { id: 'rec-pros-076', folio: 'PROS-076', origen: 'La Clavija', nombre: 'Sergio Martínez de Jesús', telefono: 'En expediente', direccion: 'La D, Pedro Escobedo', categoria: 'Préstamo', zona: 'Foránea', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA', responsable: 'Rubén', genera: 'Rubén', efectivo: 5000, costo: 0, descripcion: 'Entrega de préstamo en efectivo de $5,000.00 (asignado por excepción a Rubén).' },
+        { id: 'rec-pros-065', folio: 'PROS-065', origen: 'La Clavija', nombre: 'Visita a Apaseo el Alto (Cama cuna y cajonera)', telefono: 'Proveedor', direccion: 'Apaseo el Alto, Gto.', categoria: 'Compra', zona: 'Foránea', fecha: '2026-12-12', estatus: 'POR VISITAR', responsable: 'Fernando', genera: 'Andrea', efectivo: 0, costo: 7500, descripcion: 'Visita a Apaseo el Alto por cama cuna ($5,900.00) y cajonera de 6 cajones ($1,600.00). Subtotal: $7,500.00.' },
+        { id: 'rec-pros-019', folio: 'PROS-019', origen: 'La Clavija', nombre: 'Patricia Cruz Sanchez', telefono: 'En expediente', direccion: 'Cascada de Tamazopo #134, Misión San Juan, La Negreta', categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA', responsable: 'Fernando', genera: 'Rubén', efectivo: 5000, costo: 0, descripcion: 'Entrega de préstamo en efectivo por $5,000.00 (24 semanas).' },
+        { id: 'rec-pros-075', folio: 'PROS-075', origen: 'La Clavija', nombre: 'Lucero Bárcenas', telefono: 'En expediente', direccion: 'San Pedrito Peñuelas, Querétaro', categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA', responsable: 'Fernando', genera: 'Rubén', efectivo: 5000, costo: 0, descripcion: 'Entrega de préstamo en efectivo por $5,000.00.' },
+        { id: 'rec-pros-078', folio: 'PROS-078', origen: 'La Clavija', nombre: 'Sandra Elizabeth García', telefono: 'En expediente', direccion: 'Por confirmar domicilio', categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA', responsable: 'Fernando', genera: 'Rubén', efectivo: 5000, costo: 0, descripcion: 'Entrega de préstamo en efectivo por $5,000.00.' },
+        { id: 'rec-rec-001', folio: 'REC-001', origen: 'La Clavija', nombre: 'Carmen Ramírez Rosales (Bono Recomendación)', telefono: 'En expediente', direccion: 'Querétaro (Por confirmar)', categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'RECOMENDACIÓN', responsable: 'Fernando', genera: 'Araceli', efectivo: 350, costo: 0, descripcion: 'Compensación por recomendación ($350.00) ligada a PROS-007.' },
+        { id: 'rec-rec-003', folio: 'REC-003', origen: 'La Clavija', nombre: 'Adriana Magdalena Hernández Mendoza (Bono Recomendación)', telefono: 'En expediente', direccion: 'Querétaro (Por confirmar)', categoria: 'Préstamo', zona: 'Local', fecha: '2026-12-12', estatus: 'RECOMENDACIÓN', responsable: 'Fernando', genera: 'Araceli', efectivo: 350, costo: 0, descripcion: 'Compensación por recomendación ($350.00) ligada a PROS-011.' },
+        { id: 'rec-pros-077', folio: 'PROS-077', origen: 'La Clavija', nombre: 'Sergio Alonso Cabrera', telefono: 'En expediente', direccion: 'Colonia El Mirador, Querétaro', categoria: 'Artículo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA', responsable: 'Fernando', genera: 'David', efectivo: 0, costo: 0, descripcion: 'Entrega de volante para consola de videojuego (Volante Gamer Alámbrico con Pedales y Palanca; Contado $2,449.00; 52 sem).' },
+        { id: 'rec-pros-079', folio: 'PROS-079', origen: 'La Clavija', nombre: 'Luz María Guevara', telefono: 'En expediente', direccion: 'Fraccionamiento Los Héroes, Querétaro', categoria: 'Artículo', zona: 'Local', fecha: '2026-12-12', estatus: 'PROGRAMAR ENTREGA', responsable: 'Fernando', genera: 'Rubén', efectivo: 0, costo: 0, descripcion: 'Entrega de Bocina JBL 130 (actualizado).' }
       ];
 
       return raw.map((item, idx) => ({
@@ -1044,14 +894,14 @@
             timestamp: baseTime,
             actor: item.genera || 'Sistema',
             action: 'ALTA INICIAL',
-            detail: `Registro ${item.folio} cargado con estatus ${item.estatus} (${item.categoria} · ${item.zona})`
+            detail: `Registro ${item.folio} cargado con estatus ${item.estatus} (${item.origen} · ${item.categoria} · ${item.zona})`
           }
         ]
       }));
     }
 
     // =========================================================================
-    // 3. PEGADO RÁPIDO EN UN SOLO PASO + CÁMARA / BANNER DE REFERENCIA
+    // 3. PEGADO RÁPIDO + CÁMARA / BANNER + LIGHTBOX
     // =========================================================================
     function parseQuickPasteText(showFeedback = false) {
       const rawText = (document.getElementById('fPegadoRapido')?.value || '').trim();
@@ -1060,12 +910,8 @@
         return;
       }
 
-      const lines = rawText
-        .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(Boolean);
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-      // Teléfono de 10 dígitos (limpiando espacios o guiones)
       const phoneMatches = rawText.match(/(?:\+?\d[\s-]?){10}/g);
       const cleanPhones = phoneMatches
         ? phoneMatches.map(p => p.replace(/\D/g, '')).filter(p => p.length >= 10)
@@ -1074,36 +920,29 @@
         document.getElementById('fTelefono').value = cleanPhones.join(' / ');
       }
 
-      // Dirección tras "domicilio es:" / "domicilio:" / "dirección:"
       const addrMatch = rawText.match(/(?:el\s+domicilio\s+es|domicilio|direcci[oó]n|ubicaci[oó]n)\s*:?\s*([^\n]+)/i);
       if (addrMatch && addrMatch[1]) {
         const cleanAddr = addrMatch[1].replace(/\.+$/, '').trim();
-        if (cleanAddr) {
-          document.getElementById('fDireccion').value = cleanAddr;
-        }
+        if (cleanAddr) document.getElementById('fDireccion').value = cleanAddr;
       }
 
-      // Nombre en la primera línea o antes de "El domicilio es"
       let candidateName = lines[0] || '';
       const beforeAddr = rawText.split(/(?:el\s+domicilio\s+es|domicilio|direcci[oó]n)\s*:?/i)[0];
       if (beforeAddr) {
         const firstPart = beforeAddr.split(/\r?\n/)[0].trim();
-        if (firstPart && firstPart.length <= 90) {
-          candidateName = firstPart;
-        }
+        if (firstPart && firstPart.length <= 90) candidateName = firstPart;
       }
       candidateName = candidateName.replace(/^(nombre|cliente|prospecto)\s*:?\s*/i, '').trim();
-      if (candidateName) {
-        document.getElementById('fNombre').value = candidateName;
-      }
+      if (candidateName) document.getElementById('fNombre').value = candidateName;
 
-      // Descripción completa conservando todo el bloque pegado
       document.getElementById('fDescripcion').value = rawText.replace(/\n+/g, ' · ');
 
-      // Sugerencia inteligente entre entrega y prospecto si está en alta nueva
       const editId = document.getElementById('editingRecordId')?.value;
       if (!editId) {
         const lower = rawText.toLowerCase();
+        if (/distinta/i.test(lower)) {
+          document.getElementById('fOrigen').value = 'Distinta.com';
+        }
         if (/(entrega|pagar[eé]|semanas|abono|bocina|pantalla|refrigerador|lavadora|pr[eé]stamo aprobado|descuento)/i.test(lower)) {
           document.getElementById('fCategoria').value = /pr[eé]stamo/i.test(lower) ? 'Préstamo' : 'Artículo';
           document.getElementById('fEstatus').value = 'PROGRAMAR ENTREGA';
@@ -1183,6 +1022,21 @@
       }
     }
 
+    function openImageLightbox(src, caption = 'Imagen de referencia') {
+      if (!src) return;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption;
+      const modal = document.getElementById('imageLightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImageLightbox() {
+      const modal = document.getElementById('imageLightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     // =========================================================================
     // 4. INICIALIZACIÓN DE FIREBASE Y SINCRONIZACIÓN EN TIEMPO REAL
     // =========================================================================
@@ -1234,6 +1088,7 @@
               loaded.push({
                 ...data,
                 id: docSnap.id,
+                origen: data.origen || 'La Clavija',
                 efectivo: Number(data.efectivo) || 0,
                 costo: Number(data.costo) || 0,
                 referenceImage: data.referenceImage || '',
@@ -1282,7 +1137,7 @@
     }
 
     // =========================================================================
-    // 5. SELECTOR DE USUARIO ACTIVO (8 INTEGRANTES) Y PERMISOS DE ROL
+    // 5. USUARIO ACTIVO PERSISTENTE (localStorage) + PIN DE GERENCIA
     // =========================================================================
     function initActiveUserSelector() {
       const sel = document.getElementById('activeUserSelector');
@@ -1292,7 +1147,7 @@
       ).join('');
 
       try {
-        const savedUser = sessionStorage.getItem(ACTIVE_USER_SESSION_KEY);
+        const savedUser = localStorage.getItem(ACTIVE_USER_STORAGE_KEY);
         if (savedUser && TEAM_MEMBERS.includes(savedUser)) {
           activeUser = savedUser;
         }
@@ -1305,9 +1160,20 @@
     function handleActiveUserChange() {
       const sel = document.getElementById('activeUserSelector');
       if (!sel) return;
-      activeUser = sel.value;
+      const requestedUser = sel.value;
+
+      if (requestedUser === 'Rubén' && activeUser !== 'Rubén') {
+        const pin = window.prompt('Ingresa el PIN de Gerencia (4 dígitos) para cambiar a Rubén:');
+        if (pin !== ADMIN_PIN) {
+          sel.value = activeUser;
+          showToast('PIN incorrecto. Se mantiene el usuario activo actual.', 'warn');
+          return;
+        }
+      }
+
+      activeUser = requestedUser;
       try {
-        sessionStorage.setItem(ACTIVE_USER_SESSION_KEY, activeUser);
+        localStorage.setItem(ACTIVE_USER_STORAGE_KEY, activeUser);
       } catch (e) {}
 
       const editInput = document.getElementById('editingRecordId');
@@ -1318,7 +1184,7 @@
 
       applyActiveUserPermissions();
       renderConsultations();
-      showToast(`Sesión activa cambiada a: ${activeUser}`, 'info');
+      showToast(`Sesión activa guardada en este dispositivo: ${activeUser}`, 'info');
     }
 
     function applyActiveUserPermissions() {
@@ -1327,19 +1193,10 @@
       if (descEl) {
         descEl.textContent = `Perfil activo: ${profile.name} — ${profile.role}`;
       }
-
-      const resetBtn = document.getElementById('btnHeaderReset');
-      if (resetBtn) {
-        if (profile.isAdmin) {
-          resetBtn.classList.remove('hidden');
-        } else {
-          resetBtn.classList.add('hidden');
-        }
-      }
     }
 
     // =========================================================================
-    // 6. UTILIDADES DE FECHA, MONEDA Y FOLIO AUTOMÁTICO (PROS-080+)
+    // 6. UTILIDADES DE FECHA, MONEDA, TELÉFONOS Y FOLIO AUTOMÁTICO
     // =========================================================================
     function nowStamp() {
       const d = new Date();
@@ -1352,6 +1209,11 @@
         style: 'currency',
         currency: 'MXN'
       });
+    }
+
+    function extractFirstPhoneDigits(phoneText) {
+      const match = String(phoneText || '').match(/\d{10}/);
+      return match ? match[0] : '';
     }
 
     function computeNextFolio() {
@@ -1376,7 +1238,7 @@
     }
 
     // =========================================================================
-    // 7. POBLADO DE SELECTS Y FORMULARIO TIPO DISTINTAPAY
+    // 7. POBLADO DE SELECTS Y FORMULARIO COMPACTO
     // =========================================================================
     function populateTeamSelects() {
       const respSelect = document.getElementById('fResponsable');
@@ -1430,8 +1292,12 @@
       setVal('editingRecordId', '');
       setVal('fPegadoRapido', '');
       clearReferenceImage();
+
+      const extraDetails = document.getElementById('extraFieldsDetails');
+      if (extraDetails) extraDetails.open = false;
+
       setText('formModeTitle', 'Registrar Nueva Actividad / Prospecto');
-      setText('formModeSubtitle', 'Pega la ficha en un solo paso o llena los campos y presiona Guardar Actividad.');
+      setText('formModeSubtitle', 'Pega la ficha en un solo paso, verifica los datos clave y presiona Guardar Actividad.');
 
       const badge = document.getElementById('editingBadge');
       if (badge) badge.classList.add('hidden');
@@ -1440,7 +1306,8 @@
       if (btnGuardar) btnGuardar.innerHTML = '<span>💾 Guardar Actividad</span>';
 
       setVal('fFolio', computeNextFolio());
-      setVal('fFecha', '2026-12-10');
+      setVal('fOrigen', 'La Clavija');
+      setVal('fFecha', getTodayIsoDate());
       setVal('fCategoria', 'Prospecto');
       setVal('fZona', 'Local');
       setVal('fEstatus', 'POR CONTACTAR');
@@ -1467,20 +1334,24 @@
       setVal('editingRecordId', rec.id);
       setVal('fPegadoRapido', '');
       setVal('fFolio', rec.folio);
+      setVal('fOrigen', rec.origen || 'La Clavija');
       setVal('fNombre', rec.nombre);
       setVal('fTelefono', rec.telefono || '');
-      setVal('fDireccion', rec.direccion);
+      setVal('fDireccion', rec.direccion || '');
       setVal('fCategoria', rec.categoria);
-      setVal('fZona', rec.zona);
+      setVal('fZona', rec.zona || 'Local');
       setVal('fFecha', rec.fecha);
       setVal('fEstatus', rec.estatus);
       setVal('fResponsable', rec.responsable);
       setVal('fGenera', rec.genera || 'Rubén');
       setVal('fEfectivo', rec.efectivo || 0);
       setVal('fCosto', rec.costo || 0);
-      setVal('fDescripcion', rec.descripcion);
+      setVal('fDescripcion', rec.descripcion || '');
       setVal('fMotivoCambio', '');
       setReferenceImagePreview(rec.referenceImage || '', rec.referenceImage ? 'Imagen de referencia guardada' : '');
+
+      const extraDetails = document.getElementById('extraFieldsDetails');
+      if (extraDetails) extraDetails.open = true;
 
       setText('formModeTitle', `Modificar Actividad · ${rec.folio}`);
       setText('formModeSubtitle', `Editando registro de ${rec.nombre}. Al guardar quedará registrado en la bitácora compartida.`);
@@ -1500,23 +1371,8 @@
       showToast(`Cargado ${rec.folio} (${rec.nombre}) en el formulario.`, 'info');
     }
 
-    function focusEditSelectedOrCurrent() {
-      const currentEditId = document.getElementById('editingRecordId').value;
-      if (currentEditId) {
-        document.getElementById('fNombre').focus();
-        showToast('Edita los campos necesarios y presiona "Guardar Cambios".', 'info');
-        return;
-      }
-      const firstActive = records.find(r => r.estatus !== 'TERMINADA' && r.estatus !== 'CANCELADA / BAJA');
-      if (firstActive) {
-        loadRecordIntoForm(firstActive.id, true);
-      } else {
-        showToast('No hay registros activos para editar.', 'warn');
-      }
-    }
-
     // =========================================================================
-    // 8. OPERACIONES EN CLOUD FIRESTORE (GUARDAR, INICIAR, TERMINAR, BAJA)
+    // 8. OPERACIONES EN CLOUD FIRESTORE + MOTIVO OBLIGATORIO DE BAJA
     // =========================================================================
     async function persistRecordToCloud(recordObj) {
       if (!cloudReady || !currentAuthUser) {
@@ -1526,7 +1382,6 @@
         renderAllViews();
         return;
       }
-
       await setDoc(getTaskDocRef(recordObj.id), recordObj);
     }
 
@@ -1540,18 +1395,19 @@
       const editId = document.getElementById('editingRecordId').value;
       const stamp = nowStamp();
       const folio = document.getElementById('fFolio').value.trim() || computeNextFolio();
+      const origen = document.getElementById('fOrigen').value || 'La Clavija';
       const nombre = document.getElementById('fNombre').value.trim();
       const telefono = document.getElementById('fTelefono').value.trim();
-      const direccion = document.getElementById('fDireccion').value.trim();
+      const direccion = document.getElementById('fDireccion').value.trim() || 'Por confirmar domicilio';
       const categoria = document.getElementById('fCategoria').value;
-      const zona = document.getElementById('fZona').value;
-      const fecha = document.getElementById('fFecha').value;
+      const zona = document.getElementById('fZona').value || 'Local';
+      const fecha = document.getElementById('fFecha').value || getTodayIsoDate();
       const estatus = document.getElementById('fEstatus').value;
       const responsable = document.getElementById('fResponsable').value;
-      const genera = document.getElementById('fGenera').value;
+      const genera = document.getElementById('fGenera').value || activeUser;
       const efectivo = parseFloat(document.getElementById('fEfectivo').value) || 0;
       const costo = parseFloat(document.getElementById('fCosto').value) || 0;
-      const descripcion = document.getElementById('fDescripcion').value.trim();
+      const descripcion = document.getElementById('fDescripcion').value.trim() || nombre;
       const motivo = document.getElementById('fMotivoCambio').value.trim();
       const referenceImage = currentReferenceImage || '';
 
@@ -1561,6 +1417,7 @@
           if (!prev) return;
 
           const changes = [];
+          if ((prev.origen || 'La Clavija') !== origen) changes.push(`Origen: ${prev.origen || 'La Clavija'} → ${origen}`);
           if (prev.estatus !== estatus) changes.push(`Estatus: ${prev.estatus} → ${estatus}`);
           if (prev.responsable !== responsable) changes.push(`Responsable: ${prev.responsable} → ${responsable}`);
           if (prev.fecha !== fecha) changes.push(`Fecha: ${prev.fecha} → ${fecha}`);
@@ -1577,6 +1434,7 @@
           const updatedRec = {
             ...prev,
             folio,
+            origen,
             nombre,
             telefono,
             direccion,
@@ -1592,23 +1450,19 @@
             referenceImage,
             updatedAt: stamp,
             history: [
-              {
-                timestamp: stamp,
-                actor: activeUser,
-                action: 'MODIFICACIÓN',
-                detail: detailText
-              },
+              { timestamp: stamp, actor: activeUser, action: 'MODIFICACIÓN', detail: detailText },
               ...(prev.history || [])
             ]
           };
 
           await persistRecordToCloud(updatedRec);
-          showToast(`Actividad ${folio} actualizada en la nube y registrada en bitácora por ${activeUser}.`, 'success');
+          showToast(`Actividad ${folio} actualizada en la nube por ${activeUser}.`, 'success');
         } else {
           const newRec = {
             id: 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
             orderIndex: records.length + 1,
             folio,
+            origen,
             nombre,
             telefono,
             direccion,
@@ -1628,7 +1482,7 @@
                 timestamp: stamp,
                 actor: activeUser,
                 action: 'ALTA NUEVA',
-                detail: `Capturada por ${activeUser} (Genera: ${genera}) · Responsable: ${responsable} · ${categoria} (${zona}) · Fecha: ${fecha}${referenceImage ? ' · Con imagen de referencia' : ''}${motivo ? ' · Nota: ' + motivo : ''}`
+                detail: `Capturada por ${activeUser} (${origen}) · Responsable: ${responsable} · ${categoria} (${zona}) · Fecha: ${fecha}${referenceImage ? ' · Con banner/foto' : ''}${motivo ? ' · Nota: ' + motivo : ''}`
               }
             ]
           };
@@ -1666,12 +1520,7 @@
         estatus: targetStatus,
         updatedAt: stamp,
         history: [
-          {
-            timestamp: stamp,
-            actor: activeUser,
-            action: actionLabel,
-            detail: detailText
-          },
+          { timestamp: stamp, actor: activeUser, action: actionLabel, detail: detailText },
           ...(rec.history || [])
         ]
       };
@@ -1691,11 +1540,81 @@
       }
     }
 
+    function requestCancelRecord(recordId) {
+      const rec = records.find(r => r.id === recordId);
+      if (!rec) return;
+      pendingCancelRecordId = recordId;
+      pendingCancelIsNewForm = false;
+      document.getElementById('cancelReasonLabel').textContent = `Motivo obligatorio para cancelar / dar de baja ${rec.folio} (${rec.nombre}):`;
+      document.getElementById('cancelReasonInput').value = '';
+      const modal = document.getElementById('cancelReasonModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('cancelReasonInput').focus();
+    }
+
+    function closeCancelReasonModal() {
+      pendingCancelRecordId = null;
+      pendingCancelIsNewForm = false;
+      const modal = document.getElementById('cancelReasonModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function confirmCancelWithReason() {
+      const reason = (document.getElementById('cancelReasonInput').value || '').trim();
+      if (!reason) {
+        showToast('Debes escribir el motivo de la cancelación / baja para continuar.', 'warn');
+        document.getElementById('cancelReasonInput').focus();
+        return;
+      }
+
+      if (pendingCancelRecordId) {
+        const targetId = pendingCancelRecordId;
+        closeCancelReasonModal();
+        await setRecordStatus(targetId, 'CANCELADA / BAJA', reason);
+        return;
+      }
+
+      if (pendingCancelIsNewForm) {
+        closeCancelReasonModal();
+        const stamp = nowStamp();
+        const folio = document.getElementById('fFolio').value.trim() || computeNextFolio();
+        const nombre = document.getElementById('fNombre').value.trim();
+        const canceledRec = {
+          id: 'rec-' + Date.now(),
+          orderIndex: records.length + 1,
+          folio,
+          origen: document.getElementById('fOrigen').value || 'La Clavija',
+          nombre,
+          telefono: document.getElementById('fTelefono').value.trim(),
+          direccion: document.getElementById('fDireccion').value.trim() || 'Por confirmar',
+          categoria: document.getElementById('fCategoria').value,
+          zona: document.getElementById('fZona').value || 'Local',
+          fecha: document.getElementById('fFecha').value || getTodayIsoDate(),
+          estatus: 'CANCELADA / BAJA',
+          responsable: document.getElementById('fResponsable').value,
+          genera: document.getElementById('fGenera').value || activeUser,
+          efectivo: parseFloat(document.getElementById('fEfectivo').value) || 0,
+          costo: parseFloat(document.getElementById('fCosto').value) || 0,
+          descripcion: document.getElementById('fDescripcion').value.trim() || nombre,
+          referenceImage: currentReferenceImage || '',
+          updatedAt: stamp,
+          history: [
+            { timestamp: stamp, actor: activeUser, action: 'CANCELADA / BAJA', detail: `Registrada como CANCELADA / BAJA por ${activeUser}. Motivo: ${reason}` }
+          ]
+        };
+        await persistRecordToCloud(canceledRec);
+        prepareNewActivityForm();
+        showToast(`${folio} (${nombre}) guardado como CANCELADA / BAJA en bitácora.`, 'warn');
+      }
+    }
+
     function handleStartFromForm() {
       const editId = document.getElementById('editingRecordId').value;
       const note = document.getElementById('fMotivoCambio').value.trim();
       if (!editId) {
-        showToast('Selecciona un folio existente en los chips inferiores o en Consulta para marcarlo como Iniciado.', 'warn');
+        showToast('Selecciona un folio activo abajo o en Consulta para marcarlo como Iniciado.', 'warn');
         return;
       }
       setRecordStatus(editId, 'EN RUTA / INICIADA', note);
@@ -1711,44 +1630,34 @@
       }
 
       const nombre = document.getElementById('fNombre').value.trim();
-      const direccion = document.getElementById('fDireccion').value.trim();
-      const descripcion = document.getElementById('fDescripcion').value.trim();
-
-      if (!nombre || !direccion || !descripcion) {
-        showToast('Selecciona un registro existente o llena Nombre, Dirección y Descripción para marcar como TERMINADA.', 'warn');
+      if (!nombre) {
+        showToast('Selecciona un folio existente o ingresa al menos el Nombre para marcar como TERMINADA.', 'warn');
         return;
       }
 
       const stamp = nowStamp();
       const folio = document.getElementById('fFolio').value.trim() || computeNextFolio();
-      const responsable = document.getElementById('fResponsable').value;
-      const genera = document.getElementById('fGenera').value;
-
       const finishedRec = {
         id: 'rec-' + Date.now(),
         orderIndex: records.length + 1,
         folio,
+        origen: document.getElementById('fOrigen').value || 'La Clavija',
         nombre,
         telefono: document.getElementById('fTelefono').value.trim(),
-        direccion,
+        direccion: document.getElementById('fDireccion').value.trim() || 'Por confirmar',
         categoria: document.getElementById('fCategoria').value,
-        zona: document.getElementById('fZona').value,
-        fecha: document.getElementById('fFecha').value || '2026-12-10',
+        zona: document.getElementById('fZona').value || 'Local',
+        fecha: document.getElementById('fFecha').value || getTodayIsoDate(),
         estatus: 'TERMINADA',
-        responsable,
-        genera,
+        responsable: document.getElementById('fResponsable').value,
+        genera: document.getElementById('fGenera').value || activeUser,
         efectivo: parseFloat(document.getElementById('fEfectivo').value) || 0,
         costo: parseFloat(document.getElementById('fCosto').value) || 0,
-        descripcion,
+        descripcion: document.getElementById('fDescripcion').value.trim() || nombre,
         referenceImage: currentReferenceImage || '',
         updatedAt: stamp,
         history: [
-          {
-            timestamp: stamp,
-            actor: activeUser,
-            action: 'TERMINADA',
-            detail: `Actividad registrada directamente como TERMINADA por ${activeUser}.${note ? ' Nota: ' + note : ''}`
-          }
+          { timestamp: stamp, actor: activeUser, action: 'TERMINADA', detail: `Actividad registrada directamente como TERMINADA por ${activeUser}.${note ? ' Nota: ' + note : ''}` }
         ]
       };
 
@@ -1757,64 +1666,31 @@
       showToast(`${folio} (${nombre}) guardado como TERMINADA.`, 'success');
     }
 
-    async function handleCancelFromForm() {
+    function handleCancelFromForm() {
       const editId = document.getElementById('editingRecordId').value;
-      const note = document.getElementById('fMotivoCambio').value.trim();
-
       if (editId) {
-        await setRecordStatus(editId, 'CANCELADA / BAJA', note);
+        requestCancelRecord(editId);
         return;
       }
 
       const nombre = document.getElementById('fNombre').value.trim();
-      const direccion = document.getElementById('fDireccion').value.trim();
-      const descripcion = document.getElementById('fDescripcion').value.trim();
-
-      if (!nombre || !direccion || !descripcion) {
-        showToast('Selecciona un registro existente o llena Nombre, Dirección y Descripción para registrar una baja en bitácora.', 'warn');
+      if (!nombre) {
+        showToast('Selecciona un registro existente o llena el Nombre para registrar una baja.', 'warn');
         return;
       }
 
-      const stamp = nowStamp();
-      const folio = document.getElementById('fFolio').value.trim() || computeNextFolio();
-      const responsable = document.getElementById('fResponsable').value;
-      const genera = document.getElementById('fGenera').value;
-
-      const canceledRec = {
-        id: 'rec-' + Date.now(),
-        orderIndex: records.length + 1,
-        folio,
-        nombre,
-        telefono: document.getElementById('fTelefono').value.trim(),
-        direccion,
-        categoria: document.getElementById('fCategoria').value,
-        zona: document.getElementById('fZona').value,
-        fecha: document.getElementById('fFecha').value || '2026-12-10',
-        estatus: 'CANCELADA / BAJA',
-        responsable,
-        genera,
-        efectivo: parseFloat(document.getElementById('fEfectivo').value) || 0,
-        costo: parseFloat(document.getElementById('fCosto').value) || 0,
-        descripcion,
-        referenceImage: currentReferenceImage || '',
-        updatedAt: stamp,
-        history: [
-          {
-            timestamp: stamp,
-            actor: activeUser,
-            action: 'CANCELADA / BAJA',
-            detail: `Actividad registrada como CANCELADA / BAJA por ${activeUser}.${note ? ' Motivo: ' + note : ''}`
-          }
-        ]
-      };
-
-      await persistRecordToCloud(canceledRec);
-      prepareNewActivityForm();
-      showToast(`${folio} (${nombre}) guardado como CANCELADA / BAJA en bitácora.`, 'warn');
+      pendingCancelRecordId = null;
+      pendingCancelIsNewForm = true;
+      document.getElementById('cancelReasonLabel').textContent = `Motivo obligatorio para registrar la baja de "${nombre}":`;
+      document.getElementById('cancelReasonInput').value = '';
+      const modal = document.getElementById('cancelReasonModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('cancelReasonInput').focus();
     }
 
     // =========================================================================
-    // 9. RENDERIZADO DE CHIPS RÁPIDOS DE FOLIOS
+    // 9. CHIPS RÁPIDOS SOLO PARA FOLIOS ACTIVOS + SEMÁFORO DE VENCIDOS
     // =========================================================================
     function renderQuickFolioChips() {
       const container = document.getElementById('quickFolioChips');
@@ -1823,28 +1699,34 @@
       if (!container) return;
 
       const editingId = editInput ? editInput.value : '';
-      if (countBadge) countBadge.textContent = `${records.length} folios en nube`;
+      const activeOnly = records.filter(r => r.estatus !== 'TERMINADA' && r.estatus !== 'CANCELADA / BAJA');
 
-      container.innerHTML = records.map(r => {
+      if (countBadge) countBadge.textContent = `${activeOnly.length} folios activos`;
+
+      if (activeOnly.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs font-bold text-slate-600 py-3">Sin folios pendientes en este momento.</p>`;
+        return;
+      }
+
+      container.innerHTML = activeOnly.map(r => {
         const isSelected = r.id === editingId;
-        const statusDot =
-          r.estatus === 'TERMINADA' ? 'bg-emerald-500' :
-          r.estatus === 'CANCELADA / BAJA' ? 'bg-rose-600' :
-          r.estatus === 'EN RUTA / INICIADA' ? 'bg-amber-400' : 'bg-white';
+        const overdue = isRecordOverdue(r);
+        const statusDot = r.estatus === 'EN RUTA / INICIADA' ? 'bg-amber-400' : overdue ? 'bg-rose-500' : 'bg-white';
+        const headerBg = overdue ? 'bg-rose-700' : 'bg-brand-600';
 
         return `
           <button
             type="button"
             onclick="loadRecordIntoForm('${r.id}', false)"
-            class="text-left rounded-lg border-2 ${isSelected ? 'border-brand-700 bg-brand-50 ring-2 ring-brand-400' : 'border-slate-300 bg-slate-50 hover:bg-white'} overflow-hidden transition cursor-pointer flex flex-col justify-between"
+            class="text-left rounded-lg border-2 ${isSelected ? 'border-brand-700 bg-brand-50 ring-2 ring-brand-400' : overdue ? 'border-rose-400 bg-rose-50/40 hover:bg-white' : 'border-slate-300 bg-slate-50 hover:bg-white'} overflow-hidden transition cursor-pointer flex flex-col justify-between"
           >
-            <div class="bg-brand-600 text-white px-2.5 py-1 flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold truncate">${r.folio}</span>
+            <div class="${headerBg} text-white px-2.5 py-1 flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold truncate">${overdue ? '⚠️ ' : ''}${r.folio}</span>
               <span class="w-2.5 h-2.5 rounded-full ${statusDot} border border-black shrink-0" title="${r.estatus}"></span>
             </div>
             <div class="px-2.5 py-1.5 space-y-0.5">
               <p class="text-xs font-extrabold text-black truncate">${r.nombre}</p>
-              <p class="text-[11px] font-bold text-slate-700 truncate">${r.categoria} · ${r.responsable}</p>
+              <p class="text-[11px] font-bold text-slate-700 truncate">${r.responsable} · ${r.fecha}</p>
             </div>
           </button>
         `;
@@ -1852,19 +1734,18 @@
     }
 
     // =========================================================================
-    // 10. MÓDULO DE AVANCE (GLOBAL Y POR CADA UNO DE LOS 8 RESPONSABLES)
+    // 10. MÓDULO DE AVANCE (GLOBAL Y POR RESPONSABLE)
     // =========================================================================
     function renderProgressModule() {
       const totalRegistrados = records.length;
       const canceladas = records.filter(r => r.estatus === 'CANCELADA / BAJA');
       const terminadas = records.filter(r => r.estatus === 'TERMINADA');
       const enRuta = records.filter(r => r.estatus === 'EN RUTA / INICIADA');
+      const vencidas = records.filter(r => isRecordOverdue(r));
       const activasSinTerminar = records.filter(r => r.estatus !== 'TERMINADA' && r.estatus !== 'CANCELADA / BAJA');
 
       const baseComputable = totalRegistrados - canceladas.length;
-      const pctAvance = baseComputable > 0
-        ? Math.round((terminadas.length / baseComputable) * 100)
-        : 0;
+      const pctAvance = baseComputable > 0 ? Math.round((terminadas.length / baseComputable) * 100) : 0;
 
       const efectivoActivo = activasSinTerminar.reduce((sum, r) => sum + (Number(r.efectivo) || 0), 0);
       const costoActivo = activasSinTerminar.reduce((sum, r) => sum + (Number(r.costo) || 0), 0);
@@ -1881,13 +1762,13 @@
           <span class="text-xs font-extrabold text-blue-950 block">Activas / En Ruta</span>
           <span class="text-2xl font-extrabold text-black mt-1 block">${activasSinTerminar.length} <span class="text-xs font-bold">(${enRuta.length} en ruta)</span></span>
         </div>
+        <div class="dp-card bg-rose-100 border-rose-500">
+          <span class="text-xs font-extrabold text-rose-950 block">⚠️ Vencidas</span>
+          <span class="text-2xl font-extrabold text-rose-900 mt-1 block">${vencidas.length}</span>
+        </div>
         <div class="dp-card bg-emerald-50 border-emerald-500">
           <span class="text-xs font-extrabold text-emerald-950 block">Terminadas</span>
           <span class="text-2xl font-extrabold text-black mt-1 block">${terminadas.length}</span>
-        </div>
-        <div class="dp-card bg-rose-50 border-rose-400">
-          <span class="text-xs font-extrabold text-rose-950 block">Canceladas / Bajas</span>
-          <span class="text-2xl font-extrabold text-black mt-1 block">${canceladas.length}</span>
         </div>
         <div class="dp-card bg-slate-50">
           <span class="text-xs font-extrabold text-slate-700 block">Efectivo Activo</span>
@@ -1956,11 +1837,25 @@
     }
 
     // =========================================================================
-    // 11. LISTA DE CONSULTAS, RESUMEN WHATSAPP Y MODAL DE BITÁCORA
+    // 11. LISTA DE CONSULTAS, TELÉFONOS CLICABLES Y MIS PENDIENTES DE HOY
     // =========================================================================
+    function applyMyTodayFilter() {
+      document.getElementById('qSearch').value = '';
+      document.getElementById('qEstatus').value = 'ACTIVAS';
+      document.getElementById('qOrigen').value = 'TODOS';
+      document.getElementById('qCategoria').value = 'TODAS';
+      document.getElementById('qZona').value = 'TODAS';
+      document.getElementById('qResponsable').value = activeUser;
+      document.getElementById('qGenera').value = 'TODOS';
+      document.getElementById('qFecha').value = getTodayIsoDate();
+      renderConsultations();
+      showToast(`Mostrando pendientes de hoy (${getTodayIsoDate()}) para ${activeUser}.`, 'info');
+    }
+
     function clearQueryFilters() {
       document.getElementById('qSearch').value = '';
       document.getElementById('qEstatus').value = 'ACTIVAS';
+      document.getElementById('qOrigen').value = 'TODOS';
       document.getElementById('qCategoria').value = 'TODAS';
       document.getElementById('qZona').value = 'TODAS';
       document.getElementById('qResponsable').value = 'TODOS';
@@ -1971,26 +1866,20 @@
 
     function getStatusChipClass(estatus) {
       switch (estatus) {
-        case 'TERMINADA':
-          return 'bg-emerald-200 text-black border-emerald-700';
-        case 'CANCELADA / BAJA':
-          return 'bg-rose-200 text-black border-rose-700';
-        case 'EN RUTA / INICIADA':
-          return 'bg-amber-300 text-black border-amber-700';
-        case 'PROGRAMAR ENTREGA':
-          return 'bg-indigo-200 text-black border-indigo-700';
-        case 'RECOMENDACIÓN':
-          return 'bg-purple-200 text-black border-purple-700';
-        case 'POR VISITAR':
-          return 'bg-yellow-200 text-black border-yellow-700';
-        default:
-          return 'bg-sky-200 text-black border-sky-700';
+        case 'TERMINADA': return 'bg-emerald-200 text-black border-emerald-700';
+        case 'CANCELADA / BAJA': return 'bg-rose-200 text-black border-rose-700';
+        case 'EN RUTA / INICIADA': return 'bg-amber-300 text-black border-amber-700';
+        case 'PROGRAMAR ENTREGA': return 'bg-indigo-200 text-black border-indigo-700';
+        case 'RECOMENDACIÓN': return 'bg-purple-200 text-black border-purple-700';
+        case 'POR VISITAR': return 'bg-yellow-200 text-black border-yellow-700';
+        default: return 'bg-sky-200 text-black border-sky-700';
       }
     }
 
     function renderConsultations() {
       const search = (document.getElementById('qSearch').value || '').toLowerCase().trim();
       const estatus = document.getElementById('qEstatus').value;
+      const origen = document.getElementById('qOrigen').value;
       const categoria = document.getElementById('qCategoria').value;
       const zona = document.getElementById('qZona').value;
       const responsable = document.getElementById('qResponsable').value;
@@ -1999,7 +1888,9 @@
 
       const filtered = records.filter(r => {
         if (estatus === 'ACTIVAS' && (r.estatus === 'TERMINADA' || r.estatus === 'CANCELADA / BAJA')) return false;
-        if (estatus !== 'ACTIVAS' && estatus !== 'TODAS' && r.estatus !== estatus) return false;
+        if (estatus === 'VENCIDAS' && !isRecordOverdue(r)) return false;
+        if (estatus !== 'ACTIVAS' && estatus !== 'VENCIDAS' && estatus !== 'TODAS' && r.estatus !== estatus) return false;
+        if (origen !== 'TODOS' && (r.origen || 'La Clavija') !== origen) return false;
         if (categoria !== 'TODAS' && r.categoria !== categoria) return false;
         if (zona !== 'TODAS' && r.zona !== zona) return false;
         if (responsable !== 'TODOS' && r.responsable !== responsable) return false;
@@ -2007,7 +1898,7 @@
         if (fecha && r.fecha !== fecha) return false;
 
         if (search) {
-          const blob = `${r.folio} ${r.nombre} ${r.direccion} ${r.telefono} ${r.descripcion} ${r.responsable} ${r.genera}`.toLowerCase();
+          const blob = `${r.folio} ${r.origen || ''} ${r.nombre} ${r.direccion} ${r.telefono} ${r.descripcion} ${r.responsable} ${r.genera}`.toLowerCase();
           if (!blob.includes(search)) return false;
         }
         return true;
@@ -2033,12 +1924,29 @@
 
       listEl.innerHTML = filtered.map(r => {
         const isClosed = r.estatus === 'TERMINADA' || r.estatus === 'CANCELADA / BAJA';
+        const overdue = isRecordOverdue(r);
+        const phone10 = extractFirstPhoneDigits(r.telefono);
+        const origenLabel = r.origen || 'La Clavija';
+        const origenClass = origenLabel === 'Distinta.com'
+          ? 'bg-fuchsia-200 text-fuchsia-950 border-fuchsia-600'
+          : 'bg-brand-100 text-brand-950 border-brand-500';
+
+        const cardBorder = r.estatus === 'CANCELADA / BAJA'
+          ? 'border-rose-300 bg-rose-50/30'
+          : r.estatus === 'TERMINADA'
+            ? 'border-emerald-300 bg-emerald-50/30'
+            : overdue
+              ? 'border-rose-500 bg-rose-50/20'
+              : 'border-slate-300';
+
         return `
-          <article class="bg-white rounded-xl border-2 ${r.estatus === 'CANCELADA / BAJA' ? 'border-rose-300 bg-rose-50/30' : r.estatus === 'TERMINADA' ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-300'} p-4 shadow-xs">
+          <article class="bg-white rounded-xl border-2 ${cardBorder} p-4 shadow-xs">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
               <div class="space-y-1.5 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="bg-brand-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md">${r.folio}</span>
+                  ${overdue ? `<span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-rose-600 text-white border border-rose-900">⚠️ VENCIDA</span>` : ''}
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-md border ${origenClass}">${origenLabel}</span>
                   <span class="text-xs font-extrabold px-2.5 py-1 rounded-md border ${getStatusChipClass(r.estatus)}">${r.estatus}</span>
                   <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-slate-200 text-black border border-slate-400">${r.categoria}</span>
                   <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-slate-100 text-black border border-slate-400">Zona: ${r.zona}</span>
@@ -2047,18 +1955,28 @@
 
                 <h4 class="text-base sm:text-lg font-extrabold text-black pt-0.5">${r.nombre}</h4>
 
-                <p class="text-xs sm:text-sm font-semibold text-black">
-                  📍 <strong>Dirección:</strong> ${r.direccion}
-                  ${r.telefono ? ` · 📞 <strong>Tel:</strong> ${r.telefono}` : ''}
-                </p>
+                <div class="flex items-center gap-2 flex-wrap text-xs sm:text-sm font-semibold text-black">
+                  <span>📍 <strong>Dirección:</strong> ${r.direccion}</span>
+                  ${r.telefono ? `<span>· 📞 <strong>Tel:</strong> ${r.telefono}</span>` : ''}
+                  ${phone10 ? `
+                    <a href="tel:${phone10}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs font-extrabold border border-sky-500">📞 Llamar</a>
+                    <a href="https://wa.me/52${phone10}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold border border-emerald-600">💬 WhatsApp</a>
+                  ` : ''}
+                </div>
 
                 <p class="text-xs sm:text-sm font-medium text-black bg-slate-50 border border-slate-300 rounded-lg p-2.5">
                   ${r.descripcion}
                 </p>
 
                 ${r.referenceImage ? `
-                  <div class="pt-1">
-                    <img src="${r.referenceImage}" alt="Referencia ${r.folio}" class="max-h-36 rounded-lg border border-slate-400 object-contain bg-slate-100" />
+                  <div class="pt-1 flex items-center gap-2">
+                    <img
+                      src="${r.referenceImage}"
+                      alt="Referencia ${r.folio}"
+                      onclick="openImageLightbox(this.src, 'Referencia ${r.folio} — ${r.nombre.replace(/'/g, '')}')"
+                      class="max-h-32 rounded-lg border-2 border-slate-400 object-contain bg-slate-100 cursor-zoom-in hover:opacity-90"
+                    />
+                    <span class="text-[11px] font-bold text-slate-600">Toca la imagen para ampliar</span>
                   </div>
                 ` : ''}
 
@@ -2103,7 +2021,7 @@
                 ${r.estatus !== 'CANCELADA / BAJA' ? `
                   <button
                     type="button"
-                    onclick="setRecordStatus('${r.id}', 'CANCELADA / BAJA')"
+                    onclick="requestCancelRecord('${r.id}')"
                     class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold border border-rose-900 cursor-pointer"
                   >
                     🚫 Cancelar / Baja
@@ -2158,11 +2076,11 @@
     }
 
     // =========================================================================
-    // 12. MODAL DE RESUMEN DIARIO PARA WHATSAPP POR INTEGRANTE
+    // 12. MODAL DE RESUMEN DIARIO PARA WHATSAPP
     // =========================================================================
     function openWhatsAppModal() {
       document.getElementById('waMemberSelect').value = activeUser;
-      document.getElementById('waDateSelect').value = '2026-12-10';
+      document.getElementById('waDateSelect').value = getTodayIsoDate();
       buildWhatsAppSummaryText();
 
       const modal = document.getElementById('whatsappModal');
@@ -2200,7 +2118,7 @@
         lines.push(`Sin actividades pendientes registradas para esta fecha.`);
       } else {
         dayTasks.forEach((t, index) => {
-          lines.push(`*${index + 1}. [${t.folio}] ${t.nombre}* (${t.estatus})`);
+          lines.push(`*${index + 1}. [${t.folio}] ${t.nombre}* (${t.origen || 'La Clavija'} · ${t.estatus})`);
           lines.push(`   📍 ${t.direccion} (${t.zona})`);
           if (t.telefono && t.telefono !== 'N/A' && t.telefono !== 'Interno') {
             lines.push(`   📞 Tel: ${t.telefono}`);
@@ -2224,7 +2142,7 @@
     }
 
     // =========================================================================
-    // 13. NAVEGACIÓN ENTRE PESTAÑAS, EXPORTACIÓN Y RESTAURACIÓN EN NUBE
+    // 13. NAVEGACIÓN ENTRE PESTAÑAS Y EXPORTACIÓN
     // =========================================================================
     function switchTab(tabNumber) {
       [1, 2, 3].forEach(n => {
@@ -2245,53 +2163,12 @@
       if (tabNumber === 3) renderConsultations();
     }
 
-    function openResetModal() {
-      const profile = TEAM_PROFILES.find(p => p.name === activeUser);
-      if (!profile || !profile.isAdmin) {
-        showToast('Solo Gerencia General (Rubén) puede restaurar el corte base.', 'warn');
-        return;
-      }
-      const modal = document.getElementById('resetModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeResetModal() {
-      const modal = document.getElementById('resetModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    async function executeResetBase() {
-      try {
-        const initialList = buildInitialRecords();
-        if (cloudReady && currentAuthUser) {
-          const snap = await getDocs(getTasksCollectionRef());
-          for (const d of snap.docs) {
-            await deleteDoc(d.ref);
-          }
-          for (const rec of initialList) {
-            await setDoc(getTaskDocRef(rec.id), rec);
-          }
-        } else {
-          records = initialList;
-          renderAllViews();
-        }
-        prepareNewActivityForm();
-        closeResetModal();
-        showToast('Corte base de 31 registros restaurado en la nube compartida.', 'info');
-      } catch (err) {
-        console.error('Error restaurando corte base:', err);
-        showToast('Error al restaurar corte base: ' + err.message, 'warn');
-      }
-    }
-
     function exportJSON() {
       const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Respaldo_Actividades_LaClavija_Distinta_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `Respaldo_Actividades_LaClavija_Distinta_${getTodayIsoDate()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2301,37 +2178,17 @@
 
     function exportCSV() {
       const headers = [
-        'Folio',
-        'Nombre',
-        'Telefono',
-        'Direccion Completa',
-        'Categoria',
-        'Zona',
-        'Fecha Programacion',
-        'Estatus',
-        'Responsable Actividad',
-        'Quien Genera',
-        'Efectivo ($)',
-        'Costo Mercancia ($)',
-        'Descripcion',
-        'Ultima Actualizacion'
+        'Folio', 'Origen', 'Nombre', 'Telefono', 'Direccion Completa',
+        'Categoria', 'Zona', 'Fecha Programacion', 'Estatus',
+        'Responsable Actividad', 'Quien Genera', 'Efectivo ($)',
+        'Costo Mercancia ($)', 'Descripcion', 'Ultima Actualizacion'
       ];
 
       const rows = records.map(r => [
-        r.folio,
-        r.nombre,
-        r.telefono,
-        r.direccion,
-        r.categoria,
-        r.zona,
-        r.fecha,
-        r.estatus,
-        r.responsable,
-        r.genera,
-        r.efectivo || 0,
-        r.costo || 0,
-        r.descripcion,
-        r.updatedAt || ''
+        r.folio, r.origen || 'La Clavija', r.nombre, r.telefono, r.direccion,
+        r.categoria, r.zona, r.fecha, r.estatus,
+        r.responsable, r.genera, r.efectivo || 0,
+        r.costo || 0, r.descripcion, r.updatedAt || ''
       ].map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','));
 
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -2339,7 +2196,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Control_Actividades_LaClavija_Distinta_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Control_Actividades_LaClavija_Distinta_${getTodayIsoDate()}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2371,7 +2228,6 @@
       renderConsultations();
     }
 
-    // Exponer funciones al ámbito global para eventos onclick/onchange en HTML
     window.switchTab = switchTab;
     window.handleActiveUserChange = handleActiveUserChange;
     window.assignNextAutoFolio = assignNextAutoFolio;
@@ -2379,14 +2235,19 @@
     window.parseQuickPasteText = parseQuickPasteText;
     window.handleCameraImageSelected = handleCameraImageSelected;
     window.clearReferenceImage = clearReferenceImage;
+    window.openImageLightbox = openImageLightbox;
+    window.closeImageLightbox = closeImageLightbox;
     window.prepareNewActivityForm = prepareNewActivityForm;
     window.loadRecordIntoForm = loadRecordIntoForm;
-    window.focusEditSelectedOrCurrent = focusEditSelectedOrCurrent;
     window.handleSaveActivity = handleSaveActivity;
     window.handleStartFromForm = handleStartFromForm;
     window.handleFinishFromForm = handleFinishFromForm;
     window.handleCancelFromForm = handleCancelFromForm;
+    window.requestCancelRecord = requestCancelRecord;
+    window.closeCancelReasonModal = closeCancelReasonModal;
+    window.confirmCancelWithReason = confirmCancelWithReason;
     window.setRecordStatus = setRecordStatus;
+    window.applyMyTodayFilter = applyMyTodayFilter;
     window.clearQueryFilters = clearQueryFilters;
     window.renderConsultations = renderConsultations;
     window.openHistoryModal = openHistoryModal;
@@ -2395,9 +2256,6 @@
     window.closeWhatsAppModal = closeWhatsAppModal;
     window.buildWhatsAppSummaryText = buildWhatsAppSummaryText;
     window.copyWhatsAppText = copyWhatsAppText;
-    window.openResetModal = openResetModal;
-    window.closeResetModal = closeResetModal;
-    window.executeResetBase = executeResetBase;
     window.exportJSON = exportJSON;
     window.exportCSV = exportCSV;
 
