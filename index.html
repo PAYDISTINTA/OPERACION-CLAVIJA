@@ -795,10 +795,10 @@
       { name: 'Valeria', role: 'Operaciones y Cobranza Digital · Distinta.com y promociones', isAdmin: false },
       { name: 'Saúl', role: 'Cobranza y Fidelización · Gestión de cartera y convenios', isAdmin: false },
       { name: 'David', role: 'Cobranza y Ventas · Seguimiento comercial y cartera', isAdmin: false },
-      { name: 'Inés', role: 'Operación General · Seguimiento administrativo y actividades asignadas', isAdmin: false }
+      
     ];
 
-    const TEAM_PROFILES_OPERACION = TEAM_PROFILES.filter(p => ['Rubén','Valeria','Araceli','Fernando','Saúl','David'].includes(p.name)); const TEAM_MEMBERS = TEAM_PROFILES_OPERACION.map(p => p.name); const USERNAME_TO_MEMBER = { ruben:'Rubén', valeria:'Valeria', araceli:'Araceli', fernando:'Fernando', saul:'Saúl', david:'David' }; const LEGACY_MEMBERS = ['Andrea','Inés']; let qSoloMias = false; let unsubscribeCloud = null;
+    const TEAM_PROFILES_OPERACION = TEAM_PROFILES.filter(p => ['Rubén','Valeria','Araceli','Fernando','Saúl','David'].includes(p.name)); const TEAM_MEMBERS = TEAM_PROFILES_OPERACION.map(p => p.name); const USERNAME_TO_MEMBER = { ruben:'Rubén', valeria:'Valeria', araceli:'Araceli', fernando:'Fernando', saul:'Saúl', david:'David' }; const LEGACY_MEMBERS = ['Andrea']; let qSoloMias = false; let unsubscribeCloud = null;
     const ACTIVE_USER_STORAGE_KEY = 'laclavi_distinta_active_member_persistent_v4';
 
     let activeUser = 'Rubén';
