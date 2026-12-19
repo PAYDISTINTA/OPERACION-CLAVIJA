@@ -102,7 +102,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col"><div id="loginOverlay" class="fixed inset-0 z-[100] bg-brand-950 flex items-center justify-center p-4"><form id="loginForm" class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4"><div class="text-center"><span class="bg-brand-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md uppercase">La Clavija &amp; Distinta</span><h2 class="text-xl font-extrabold mt-3">Acceso Operación</h2><p class="text-sm text-slate-600">Ingresa con tu usuario individual. Participan Rubén, Valeria, Araceli, Fernando, Saúl y David.</p></div><div><label class="dp-label" for="loginUsuario">Usuario</label><input id="loginUsuario" class="dp-input" autocomplete="username" placeholder="Ej. ruben" required /></div><div><label class="dp-label" for="loginClave">Contraseña</label><input id="loginClave" type="password" class="dp-input" autocomplete="current-password" required /></div><p id="loginError" class="hidden text-sm font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg p-2"></p><button class="w-full py-2.5 rounded-lg bg-brand-700 text-white font-extrabold" type="submit">Entrar</button><p class="text-xs text-slate-500 text-center">Andrea no participa en esta app.</p></form></div>
 
   <!-- Área de avisos flotantes en tiempo real -->
   <div id="toastArea" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
@@ -132,7 +132,7 @@
             <label for="activeUserSelector" class="text-xs font-extrabold uppercase text-brand-900">Usuario Activo:</label>
             <select
               id="activeUserSelector"
-              onchange="handleActiveUserChange()"
+              disabled title="Sesión individual"
               class="text-xs sm:text-sm font-extrabold text-black bg-transparent focus:outline-none cursor-pointer"
             ></select>
           </div>
@@ -142,7 +142,7 @@
             onclick="openWhatsAppModal()"
             class="px-3.5 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-extrabold border border-emerald-700 transition cursor-pointer"
           >
-            📲 Resumen WhatsApp
+            📲 Resumen WhatsApp</button><button type="button" onclick="handleSignOut()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-black text-xs font-extrabold border border-slate-300">Cerrar sesión
           </button>
         </div>
       </div>
@@ -490,7 +490,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- PESTAÑA 2: MÓDULO DE AVANCE TOTAL Y POR RESPONSABLE (8 INTEGRANTES)    -->
+    <!-- PESTAÑA 2: MÓDULO DE AVANCE TOTAL Y POR RESPONSABLE (6 integrantes)    -->
     <!-- ===================================================================== -->
     <section id="section-2" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-sm p-4 sm:p-6 space-y-4">
@@ -518,7 +518,7 @@
       <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-sm p-4 sm:p-6 space-y-4">
         <div>
           <h3 class="text-lg font-extrabold text-black">
-            Avance Individual por Responsable (8 Integrantes)
+            Avance Individual por Responsable (6 integrantes)
           </h3>
           <p class="text-xs font-semibold text-slate-700">
             Desglose en tiempo real de actividades activas, en ruta, terminadas, dadas de baja y efectivo asignado por integrante.
@@ -759,7 +759,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -785,7 +785,7 @@
     const ADMIN_PIN = "1234"; // Cambia este PIN de 4 dígitos si deseas personalizar el acceso a Gerencia
 
     // =========================================================================
-    // 1. EQUIPO DE 8 INTEGRANTES Y PERFILES OPERATIVOS
+    // 1. EQUIPO DE 6 integrantes Y PERFILES OPERATIVOS
     // =========================================================================
     const TEAM_PROFILES = [
       { name: 'Rubén', role: 'Gerencia General · Acceso total, administración, reasignación y bajas', isAdmin: true },
@@ -798,7 +798,7 @@
       { name: 'Inés', role: 'Operación General · Seguimiento administrativo y actividades asignadas', isAdmin: false }
     ];
 
-    const TEAM_MEMBERS = TEAM_PROFILES.map(p => p.name);
+    const TEAM_PROFILES_OPERACION = TEAM_PROFILES.filter(p => ['Rubén','Valeria','Araceli','Fernando','Saúl','David'].includes(p.name)); const TEAM_MEMBERS = TEAM_PROFILES_OPERACION.map(p => p.name); const USERNAME_TO_MEMBER = { ruben:'Rubén', valeria:'Valeria', araceli:'Araceli', fernando:'Fernando', saul:'Saúl', david:'David' }; const LEGACY_MEMBERS = ['Andrea','Inés']; let qSoloMias = false; let unsubscribeCloud = null;
     const ACTIVE_USER_STORAGE_KEY = 'laclavi_distinta_active_member_persistent_v4';
 
     let activeUser = 'Rubén';
@@ -1038,7 +1038,7 @@
     }
 
     // =========================================================================
-    // 4. INICIALIZACIÓN DE FIREBASE Y SINCRONIZACIÓN EN TIEMPO REAL
+    function empresaDe(r) { return r.empresa || (r.origen === 'Distinta.com' ? 'Distinta' : (r.origen || 'La Clavija')); } function participantesDe(r) { return Array.isArray(r.participantes) ? r.participantes.filter(p => TEAM_MEMBERS.includes(p)) : []; } function setupOperacionUI() { if (window.__operacionUI) return; window.__operacionUI = true; const form = document.getElementById('loginForm'); if (form) form.addEventListener('submit', async (e) => { e.preventDefault(); const u = document.getElementById('loginUsuario').value.trim().toLowerCase().replace(/@.*$/, ''); const err = document.getElementById('loginError'); err.classList.add('hidden'); if (u === 'andrea') { err.textContent = 'Andrea no participa en esta app. Acceso denegado.'; err.classList.remove('hidden'); return; } if (!USERNAME_TO_MEMBER[u]) { err.textContent = 'Usuario no autorizado para OPERACION-CLAVIJA.'; err.classList.remove('hidden'); return; } try { await signInWithEmailAndPassword(auth, u + '@usuarios.laclavija.internal', document.getElementById('loginClave').value); } catch (ex) { err.textContent = 'Usuario o contraseña incorrectos.'; err.classList.remove('hidden'); } }); window.handleSignOut = async () => { try { if (unsubscribeCloud) unsubscribeCloud(); await signOut(auth); } finally { location.reload(); } }; if (!document.getElementById('fParticipantes')) { const det = document.getElementById('fDescripcion')?.closest('details'); if (det) det.insertAdjacentHTML('afterend', '<div class="grid grid-cols-1 md:grid-cols-3 gap-3"><div><label class="dp-label">Participantes</label><div id="fParticipantes" class="flex flex-wrap gap-2 text-sm font-bold"></div></div><div><label class="dp-label" for="fTipoActividad">Tipo de actividad</label><select id="fTipoActividad" class="dp-input"><option>Entrega</option><option>Visita</option><option>Contacto</option><option>Recomendación</option><option>Cobranza</option><option>Trámite</option><option>Otro</option></select></div><div><label class="dp-label" for="fFuente">Fuente</label><select id="fFuente" class="dp-input"><option>OPERACION-CLAVIJA</option><option>Asana</option></select></div></div><div><label class="dp-label" for="fInfoProducto">Información de producto o préstamo</label><textarea id="fInfoProducto" rows="2" class="dp-input" placeholder="Producto, monto, plazo, condiciones o datos del préstamo"></textarea></div>'); } const box = document.getElementById('fParticipantes'); if (box) box.innerHTML = TEAM_MEMBERS.map(m => '<label class="flex items-center gap-1 bg-slate-100 rounded-lg px-2 py-1"><input type="checkbox" class="f-participante" value="' + m + '"> ' + m + '</label>').join(''); ['fResponsable','fGenera','qResponsable','qGenera'].forEach(id => { const s = document.getElementById(id); if (s) LEGACY_MEMBERS.forEach(m => { if (![...s.options].some(o => o.value === m)) { const o = document.createElement('option'); o.value = m; o.textContent = m + ' (histórico)'; s.appendChild(o); } }); }); const qo = document.getElementById('qOrigen'); if (qo) [...qo.options].forEach(o => { if (o.value === 'Distinta.com') o.textContent = 'Distinta'; if (o.value === 'TODOS') o.textContent = 'La Clavija y Distinta'; }); const fo = document.getElementById('fOrigen'); if (fo) [...fo.options].forEach(o => { if (o.value === 'Distinta.com') o.textContent = 'Distinta'; }); if (qo && !document.getElementById('empresaFilterBar')) { const grid = qo.closest('.grid'); const bar = document.createElement('div'); bar.id = 'empresaFilterBar'; bar.className = 'flex flex-wrap gap-2 items-center mt-3'; bar.innerHTML = '<span class="text-sm font-extrabold">Empresa:</span><button type="button" class="empresa-btn px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-extrabold" data-empresa="">Todas</button><button type="button" class="empresa-btn px-3 py-1.5 rounded-lg bg-slate-200 text-xs font-extrabold" data-empresa="La Clavija">La Clavija</button><button type="button" class="empresa-btn px-3 py-1.5 rounded-lg bg-slate-200 text-xs font-extrabold" data-empresa="Distinta.com">Distinta</button><button type="button" id="btnMisActividades" class="px-3 py-1.5 rounded-lg bg-amber-200 text-xs font-extrabold">⭐ Mis actividades</button><label class="text-sm font-bold">Participante <select id="qParticipante" class="dp-input inline-block w-auto"><option value="">Todos</option>' + TEAM_MEMBERS.map(m => '<option>' + m + '</option>').join('') + '</select></label>'; if (grid) grid.insertAdjacentElement('afterend', bar); bar.querySelectorAll('.empresa-btn').forEach(b => b.addEventListener('click', () => { qo.value = b.dataset.empresa; renderAllViews(); })); document.getElementById('btnMisActividades').addEventListener('click', (e) => { qSoloMias = !qSoloMias; e.currentTarget.textContent = qSoloMias ? '⭐ Mis actividades (activo)' : '⭐ Mis actividades'; renderAllViews(); }); document.getElementById('qParticipante').addEventListener('change', renderAllViews); } } // 4. INICIALIZACIÓN DE FIREBASE Y SINCRONIZACIÓN EN TIEMPO REAL
     // =========================================================================
     async function initCloudSync() {
       try {
@@ -1050,11 +1050,11 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+        setupOperacionUI(); await new Promise((resolveAuth) => { onAuthStateChanged(auth, async (user) => { const username = user && user.email ? user.email.split('@')[0].toLowerCase() : ''; const member = USERNAME_TO_MEMBER[username]; if (user && member) { currentAuthUser = user; activeUser = member; const sel = document.getElementById('activeUserSelector'); if (sel) sel.value = member; applyActiveUserPermissions(); document.getElementById('loginOverlay').classList.add('hidden'); resolveAuth(); return; } currentAuthUser = null; if (unsubscribeCloud) { unsubscribeCloud(); unsubscribeCloud = null; } records = []; renderAllViews(); document.getElementById('loginOverlay').classList.remove('hidden'); if (user) { const err = document.getElementById('loginError'); if (err) { err.textContent = username === 'andrea' ? 'Andrea no participa en esta app. Acceso denegado.' : 'Este usuario no participa en OPERACION-CLAVIJA.'; err.classList.remove('hidden'); } await signOut(auth); } }); }); if (false) {
+          const cred = { user: currentAuthUser };
           currentAuthUser = cred.user;
         } else {
-          const cred = await signInAnonymously(auth);
+          const cred = { user: currentAuthUser };
           currentAuthUser = cred.user;
         }
 
@@ -1067,12 +1067,12 @@
 
         const colRef = getTasksCollectionRef();
 
-        onSnapshot(
+        unsubscribeCloud = onSnapshot(
           colRef,
           async (snapshot) => {
             if (!currentAuthUser) return;
 
-            if (snapshot.empty && !seedExecuted) {
+            if (false) { // Nunca sembrar ni borrar datos existentes
               seedExecuted = true;
               const initialList = buildInitialRecords();
               for (const rec of initialList) {
@@ -1092,7 +1092,7 @@
                 efectivo: Number(data.efectivo) || 0,
                 costo: Number(data.costo) || 0,
                 referenceImage: data.referenceImage || '',
-                history: Array.isArray(data.history) ? data.history : []
+                empresa: data.empresa || (data.origen === 'Distinta.com' ? 'Distinta' : (data.origen || 'La Clavija')), participantes: Array.isArray(data.participantes) ? data.participantes.filter(p => TEAM_MEMBERS.includes(p)) : [], fuente: data.fuente || 'OPERACION-CLAVIJA', tipoActividad: data.tipoActividad || 'Entrega', infoProducto: data.infoProducto || '', history: Array.isArray(data.history) ? data.history : []
               });
             });
 
@@ -1142,7 +1142,7 @@
     function initActiveUserSelector() {
       const sel = document.getElementById('activeUserSelector');
       if (!sel) return;
-      sel.innerHTML = TEAM_PROFILES.map(
+      sel.innerHTML = TEAM_PROFILES_OPERACION.map(
         p => `<option value="${p.name}">${p.name} ${p.isAdmin ? '(Gerencia)' : ''}</option>`
       ).join('');
 
@@ -1188,7 +1188,7 @@
     }
 
     function applyActiveUserPermissions() {
-      const profile = TEAM_PROFILES.find(p => p.name === activeUser) || TEAM_PROFILES[0];
+      const profile = TEAM_PROFILES_OPERACION.find(p => p.name === activeUser) || TEAM_PROFILES[0];
       const descEl = document.getElementById('userRoleDescription');
       if (descEl) {
         descEl.textContent = `Perfil activo: ${profile.name} — ${profile.role}`;
@@ -1253,8 +1253,8 @@
       if (genSelect) genSelect.innerHTML = memberOptions;
       if (waSel) waSel.innerHTML = memberOptions;
 
-      if (qResp) qResp.innerHTML = `<option value="TODOS">Todos los 8 integrantes</option>` + memberOptions;
-      if (qGen) qGen.innerHTML = `<option value="TODOS">Todos los 8 integrantes</option>` + memberOptions;
+      if (qResp) qResp.innerHTML = `<option value="TODOS">Todos los 6 integrantes</option>` + memberOptions;
+      if (qGen) qGen.innerHTML = `<option value="TODOS">Todos los 6 integrantes</option>` + memberOptions;
     }
 
     function handleCategorySmartSuggestion() {
@@ -1314,7 +1314,7 @@
       setVal('fResponsable', 'Rubén');
       setVal('fGenera', activeUser);
       setVal('fEfectivo', 0);
-      setVal('fCosto', 0);
+      setVal('fCosto', 0); setVal('fInfoProducto', ''); setVal('fTipoActividad', 'Entrega'); setVal('fFuente', 'OPERACION-CLAVIJA'); document.querySelectorAll('.f-participante').forEach(i => { i.checked = false; });
       setVal('fMotivoCambio', '');
     }
 
@@ -1346,7 +1346,7 @@
       setVal('fGenera', rec.genera || 'Rubén');
       setVal('fEfectivo', rec.efectivo || 0);
       setVal('fCosto', rec.costo || 0);
-      setVal('fDescripcion', rec.descripcion || '');
+      setVal('fDescripcion', rec.descripcion || ''); setVal('fInfoProducto', rec.infoProducto || ''); setVal('fTipoActividad', rec.tipoActividad || 'Entrega'); setVal('fFuente', rec.fuente || 'OPERACION-CLAVIJA'); document.querySelectorAll('.f-participante').forEach(i => { i.checked = participantesDe(rec).includes(i.value); });
       setVal('fMotivoCambio', '');
       setReferenceImagePreview(rec.referenceImage || '', rec.referenceImage ? 'Imagen de referencia guardada' : '');
 
@@ -1408,7 +1408,7 @@
       const efectivo = parseFloat(document.getElementById('fEfectivo').value) || 0;
       const costo = parseFloat(document.getElementById('fCosto').value) || 0;
       const descripcion = document.getElementById('fDescripcion').value.trim() || nombre;
-      const motivo = document.getElementById('fMotivoCambio').value.trim();
+      const participantes = [...document.querySelectorAll('.f-participante:checked')].map(i => i.value); const fuente = document.getElementById('fFuente')?.value || 'OPERACION-CLAVIJA'; const tipoActividad = document.getElementById('fTipoActividad')?.value || 'Entrega'; const infoProducto = document.getElementById('fInfoProducto')?.value.trim() || ''; const motivo = document.getElementById('fMotivoCambio').value.trim();
       const referenceImage = currentReferenceImage || '';
 
       try {
@@ -1446,7 +1446,7 @@
             genera,
             efectivo,
             costo,
-            descripcion,
+            descripcion, empresa: origen === 'Distinta.com' ? 'Distinta' : origen, participantes, fuente, tipoActividad, infoProducto,
             referenceImage,
             updatedAt: stamp,
             history: [
@@ -1474,7 +1474,7 @@
             genera,
             efectivo,
             costo,
-            descripcion,
+            descripcion, empresa: origen === 'Distinta.com' ? 'Distinta' : origen, participantes, fuente, tipoActividad, infoProducto,
             referenceImage,
             updatedAt: stamp,
             history: [
@@ -1781,9 +1781,9 @@
       `;
 
       const respGrid = document.getElementById('responsibleProgressGrid');
-      respGrid.innerHTML = TEAM_PROFILES.map(profile => {
+      respGrid.innerHTML = TEAM_PROFILES_OPERACION.map(profile => {
         const member = profile.name;
-        const mine = records.filter(r => r.responsable === member);
+        const mine = records.filter(r => (r.responsable === member || participantesDe(r).includes(member)));
         const mineCanceladas = mine.filter(r => r.estatus === 'CANCELADA / BAJA').length;
         const mineTerminadas = mine.filter(r => r.estatus === 'TERMINADA').length;
         const mineEnRuta = mine.filter(r => r.estatus === 'EN RUTA / INICIADA').length;
@@ -1845,7 +1845,7 @@
       document.getElementById('qOrigen').value = 'TODOS';
       document.getElementById('qCategoria').value = 'TODAS';
       document.getElementById('qZona').value = 'TODAS';
-      document.getElementById('qResponsable').value = activeUser;
+      document.getElementById('qResponsable').value = 'TODOS'; qSoloMias = true;
       document.getElementById('qGenera').value = 'TODOS';
       document.getElementById('qFecha').value = getTodayIsoDate();
       renderConsultations();
@@ -1860,7 +1860,7 @@
       document.getElementById('qZona').value = 'TODAS';
       document.getElementById('qResponsable').value = 'TODOS';
       document.getElementById('qGenera').value = 'TODOS';
-      document.getElementById('qFecha').value = '';
+      document.getElementById('qFecha').value = ''; qSoloMias = false; const qp = document.getElementById('qParticipante'); if (qp) qp.value = ''; const bm = document.getElementById('btnMisActividades'); if (bm) bm.textContent = '⭐ Mis actividades';
       renderConsultations();
     }
 
@@ -1895,10 +1895,10 @@
         if (zona !== 'TODAS' && r.zona !== zona) return false;
         if (responsable !== 'TODOS' && r.responsable !== responsable) return false;
         if (genera !== 'TODOS' && r.genera !== genera) return false;
-        if (fecha && r.fecha !== fecha) return false;
+        if (fecha && r.fecha !== fecha) return false; const participante = document.getElementById('qParticipante')?.value || ''; if (participante && !participantesDe(r).includes(participante)) return false; if (qSoloMias && r.responsable !== activeUser && !participantesDe(r).includes(activeUser)) return false;
 
         if (search) {
-          const blob = `${r.folio} ${r.origen || ''} ${r.nombre} ${r.direccion} ${r.telefono} ${r.descripcion} ${r.responsable} ${r.genera}`.toLowerCase();
+          const blob = `${r.folio} ${r.origen || ''} ${r.nombre} ${r.direccion} ${r.telefono} ${r.descripcion}</p>${r.infoProducto ? `<p class="text-xs sm:text-sm font-semibold text-black bg-amber-50 border border-amber-300 rounded-lg p-2.5"><strong>Información de producto o préstamo:</strong> ${r.infoProducto}</p>` : ''}${participantesDe(r).length ? `<p class="text-xs font-bold text-black">👥 Participantes: ${participantesDe(r).join(', ')}</p>` : ''}<p class="hidden"> ${r.infoProducto || ''} ${participantesDe(r).join(' ')} ${empresaDe(r)} ${r.fuente || ''} ${r.tipoActividad || ''} ${r.responsable} ${r.genera}`.toLowerCase();
           if (!blob.includes(search)) return false;
         }
         return true;
@@ -1926,8 +1926,8 @@
         const isClosed = r.estatus === 'TERMINADA' || r.estatus === 'CANCELADA / BAJA';
         const overdue = isRecordOverdue(r);
         const phone10 = extractFirstPhoneDigits(r.telefono);
-        const origenLabel = r.origen || 'La Clavija';
-        const origenClass = origenLabel === 'Distinta.com'
+        const origenLabel = empresaDe(r);
+        const origenClass = origenLabel === 'Distinta'
           ? 'bg-fuchsia-200 text-fuchsia-950 border-fuchsia-600'
           : 'bg-brand-100 text-brand-950 border-brand-500';
 
@@ -1950,7 +1950,7 @@
                   <span class="text-xs font-extrabold px-2.5 py-1 rounded-md border ${getStatusChipClass(r.estatus)}">${r.estatus}</span>
                   <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-slate-200 text-black border border-slate-400">${r.categoria}</span>
                   <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-slate-100 text-black border border-slate-400">Zona: ${r.zona}</span>
-                  <span class="text-xs font-bold text-slate-800">📅 ${r.fecha}</span>
+                  <span class="text-xs font-bold text-slate-800">📅 ${r.fecha}</span><span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-emerald-100 border border-emerald-500">${r.tipoActividad || 'Entrega'}</span>${r.fuente === 'Asana' ? '<span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-orange-200 border border-orange-500">Origen: Asana</span>' : ''}
                 </div>
 
                 <h4 class="text-base sm:text-lg font-extrabold text-black pt-0.5">${r.nombre}</h4>
@@ -1965,7 +1965,7 @@
                 </div>
 
                 <p class="text-xs sm:text-sm font-medium text-black bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                  ${r.descripcion}
+                  ${r.descripcion}</p>${r.infoProducto ? `<p class="text-xs sm:text-sm font-semibold text-black bg-amber-50 border border-amber-300 rounded-lg p-2.5"><strong>Información de producto o préstamo:</strong> ${r.infoProducto}</p>` : ''}${participantesDe(r).length ? `<p class="text-xs font-bold text-black">👥 Participantes: ${participantesDe(r).join(', ')}</p>` : ''}<p class="hidden">
                 </p>
 
                 ${r.referenceImage ? `
@@ -2099,7 +2099,7 @@
       const dateVal = document.getElementById('waDateSelect').value;
 
       const dayTasks = records.filter(
-        r => r.responsable === member && r.fecha === dateVal && r.estatus !== 'TERMINADA' && r.estatus !== 'CANCELADA / BAJA'
+        r => (r.responsable === member || participantesDe(r).includes(member)) && r.fecha === dateVal && r.estatus !== 'TERMINADA' && r.estatus !== 'CANCELADA / BAJA'
       );
 
       const totalEfectivo = dayTasks.reduce((s, r) => s + (Number(r.efectivo) || 0), 0);
@@ -2267,7 +2267,7 @@
         populateTeamSelects();
         initActiveUserSelector();
         prepareNewActivityForm();
-        records = buildInitialRecords();
+        records = [];
         renderAllViews();
         initCloudSync();
       } catch (err) {
